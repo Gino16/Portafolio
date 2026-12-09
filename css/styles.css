@@ -77,6 +77,8 @@ p, h1, h2, h3 { margin: 0; }
 .theme-toggle, .menu-toggle { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .55rem; min-height: 2.75rem; }
 .theme-toggle { width: 2.75rem; font-size: 1.2rem; }
 .menu-toggle { padding-inline: .75rem; }
+.language-switch { display: inline-grid; place-items: center; flex: 0 0 2.75rem; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 700; text-decoration: none; }
+.language-switch:hover { border-color: var(--accent); color: var(--accent); }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; padding-block: clamp(3rem, 7vw, 6.5rem) clamp(2.5rem, 5vw, 4.5rem); }
 .eyebrow { display: flex; align-items: center; gap: .55rem; color: var(--accent); font-size: .88rem; font-weight: 700; letter-spacing: .02em; }
@@ -163,4 +165,8 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 750; line-height: 1.08;
 
 @media (max-width: 32rem) {
   .tech-grid, .education, .form-fields { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 23rem) {
+  .brand .monogram { display: none; }
 }

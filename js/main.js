@@ -31,6 +31,17 @@ document.addEventListener('keydown', (event) => {
 narrowScreen.addEventListener('change', updateNavigation);
 updateNavigation();
 
+const languageSwitch = document.querySelector('.language-switch');
+const alternatePage = new URL(languageSwitch.href);
+
+function updateLanguageLink() {
+  alternatePage.hash = window.location.hash;
+  languageSwitch.href = alternatePage.href;
+}
+
+window.addEventListener('hashchange', updateLanguageLink);
+updateLanguageLink();
+
 const themeButton = document.querySelector('.theme-toggle');
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
@@ -66,6 +77,7 @@ themeButton.addEventListener('click', () => {
 const form = document.querySelector('#contact-form');
 const sendButton = form.querySelector('button[type="submit"]');
 const status = form.querySelector('.form-status');
+const messages = form.dataset;
 let emailClient;
 
 function loadEmailClient() {
@@ -78,7 +90,7 @@ function loadEmailClient() {
     script.addEventListener('error', () => {
       script.remove();
       emailClient = undefined;
-      reject(new Error('EmailJS no disponible'));
+      reject(new Error('Could not load EmailJS'));
     }, { once: true });
     document.head.append(script);
   });
@@ -91,16 +103,16 @@ form.addEventListener('submit', async (event) => {
   if (sendButton.disabled) return;
 
   sendButton.disabled = true;
-  status.textContent = 'Enviando mensaje…';
+  status.textContent = messages.sending;
   form.elements.namedItem('contact_number').value = Math.floor(10000 + Math.random() * 90000);
 
   try {
     const client = await loadEmailClient();
     await client.sendForm('service_hhxzn99', 'template_neujd7j', form, 'user_QuPTGsbBPFfe1R88S47jJ');
     form.reset();
-    status.textContent = 'Mensaje enviado.';
+    status.textContent = messages.sent;
   } catch {
-    status.textContent = 'No se pudo enviar el mensaje. Puedes intentarlo de nuevo o usar el enlace de correo.';
+    status.textContent = messages.failed;
   } finally {
     sendButton.disabled = false;
   }

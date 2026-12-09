@@ -6,6 +6,8 @@
   <meta name="description" content="Gino Ascencio, Backend Software Engineer en Lima. Java, Spring Boot, Quarkus y microservicios en Azure.">
   <meta property="og:image" content="assets/img/Perfil-Inicio.jpg">
   <title>Gino Ascencio · Backend Software Engineer</title>
+  <link rel="alternate" hreflang="es" href="index.html">
+  <link rel="alternate" hreflang="en" href="en/index.html">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/main.js" defer></script>
 </head>
@@ -20,6 +22,7 @@
         <a href="#skills">Tecnologías</a>
         <a href="#contact">Contacto</a>
       </nav>
+      <a class="language-switch" href="en/index.html" hreflang="en" lang="en" aria-label="English">EN</a>
       <button class="theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false" hidden><span aria-hidden="true">◐</span></button>
     </div>
   </header>
@@ -126,7 +129,8 @@
             <a href="https://github.com/Gino16" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <form id="contact-form" hidden>
+        <form id="contact-form" data-sending="Enviando mensaje…" data-sent="Mensaje enviado."
+          data-failed="No se pudo enviar el mensaje. Puedes intentarlo de nuevo o usar el enlace de correo." hidden>
           <input type="hidden" name="contact_number">
           <div class="form-fields">
             <label>Nombre <input name="name" autocomplete="name" required></label>
