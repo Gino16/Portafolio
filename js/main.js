@@ -1,209 +1,107 @@
-// VER Y OCULTAR MENU
-const navMenu = document.getElementById('nav-menu'),
-  navToggle = document.getElementById('nav-toggle'),
-  navClose = document.getElementById('nav-close')
+const menuButton = document.querySelector('.menu-toggle');
+const navigation = document.querySelector('#primary-nav');
+const narrowScreen = window.matchMedia('(max-width: 44rem)');
 
-// VER MENU
-if (navToggle) {
-  navToggle.addEventListener('click', () => {
-    navMenu.classList.add('show-menu')
-  })
-}
-// OCULTAR MENU
-if (navClose) {
-  navClose.addEventListener('click', () => {
-    navMenu.classList.remove('show-menu')
-  })
+function setMenu(open) {
+  menuButton.setAttribute('aria-expanded', String(open));
+  navigation.hidden = !open;
 }
 
-const navLink = document.querySelectorAll('.nav__link')
-
-function linkAction() {
-  const navMenu = document.getElementById('nav-menu')
-  //    Cuando haga click en un elemento del menu, ocultaremos el menu
-  navMenu.classList.remove('show-menu')
+function updateNavigation() {
+  menuButton.hidden = !narrowScreen.matches;
+  setMenu(!narrowScreen.matches);
 }
 
-navLink.forEach(element => element.addEventListener('click', linkAction))
+menuButton.addEventListener('click', () => setMenu(navigation.hidden));
+navigation.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!narrowScreen.matches || !link) return;
 
-// EFECTO ACORDION EN SKILLS
-const skillsContent = document.getElementsByClassName('skills__content'),
-  skillsHeader = document.querySelectorAll('.skills__header')
-
-function toggleSkills() {
-  let itemClass = this.parentNode.className
-
-  for (let i = 0; i < skillsContent.length; i++) {
-    skillsContent[i].className = 'skills__content skills__close'
+  setMenu(false);
+  const section = document.querySelector(link.hash);
+  section.setAttribute('tabindex', '-1');
+  section.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && narrowScreen.matches && !navigation.hidden) {
+    setMenu(false);
+    menuButton.focus();
   }
+});
+narrowScreen.addEventListener('change', updateNavigation);
+updateNavigation();
 
-  if (itemClass === 'skills__content skills__close') {
-    this.parentNode.className = 'skills__content skills__open'
-  }
+const themeButton = document.querySelector('.theme-toggle');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const root = document.documentElement;
+
+try {
+  const savedTheme = localStorage.getItem('selected-theme');
+  if (savedTheme === 'dark' || savedTheme === 'light') root.dataset.theme = savedTheme;
+} catch {
+  // The theme still works for the current page when storage is unavailable.
 }
 
-skillsHeader.forEach((element) => {
-  element.addEventListener('click', toggleSkills)
-})
-
-/* QUALIFICATION TABS*/
-const tabs = document.querySelectorAll('[data-target]'),
-  tabContents = document.querySelectorAll('[data-content]')
-
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    const target = document.querySelector(tab.dataset.target)
-
-    tabContents.forEach(tabContent => {
-      tabContent.classList.remove('qualification__active')
-    })
-    target.classList.add('qualification__active')
-
-    tabs.forEach(tab => {
-      tab.classList.remove('qualification__active')
-    })
-    tab.classList.add('qualification__active')
-  })
-})
-
-// SERVICES MODAL
-const modalViews = document.querySelectorAll('.services__modal'),
-  modalBtns = document.querySelectorAll('.services__button'),
-  modalCloses = document.querySelectorAll('.services__modal-close')
-
-let modal = function (modalClick) {
-  modalViews[modalClick].classList.add('active-modal')
+function isDark() {
+  return root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
 }
 
-modalBtns.forEach((modalBtn, i) => {
-  modalBtn.addEventListener('click', () => {
-    modal(i)
-  })
-})
-
-modalCloses.forEach((modalClose) => {
-  modalClose.addEventListener('click', () => {
-    modalViews.forEach((modalView) => {
-      modalView.classList.remove('active-modal')
-    })
-  })
-})
-
-// SWIPER SLIDE PORTFOLIO
-let swiperPortfolio = new Swiper(".portfolio__container", {
-  cssMode: true,
-  loop: true,
-  navigation: {
-    nextEl: ".swiper-button-next",
-    prevEl: ".swiper-button-prev",
-  },
-  pagination: {
-    el: ".swiper-pagination",
-    clickable: true
-  },
-})
-
-// SWIPER SLIDE DYNAMIC
-let swiperTestimonial = new Swiper(".testimonial__container", {
-  loop: true,
-  grabCursor: true,
-  spaceBetween: 48,
-  navigation: {
-    nextEl: ".swiper-button-next",
-    prevEl: ".swiper-button-prev",
-  },
-  pagination: {
-    el: ".swiper-pagination",
-    clickable: true,
-    dynamicBullets: true
-  },
-  breakpoints: {
-    568: {
-      slidesPerView: 2
-    }
-  }
-})
-
-// SCROLL SECTIONS ACTIVE LINK
-const sections = document.querySelectorAll('section[id]')
-
-function scrollActive() {
-  const scrollY = window.pageYOffset
-
-  sections.forEach(current => {
-    const sectionHeight = current.offsetHeight
-    const sectionTop = current.offsetTop - 50
-    let sectionId = current.getAttribute('id')
-
-    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-      document.querySelector('.nav__menu a[href*=' + sectionId + ']').classList.add('active-link')
-    } else {
-      document.querySelector('.nav__menu a[href*=' + sectionId + ']').classList.remove('active-link')
-    }
-  })
+function updateThemeButton() {
+  themeButton.setAttribute('aria-pressed', String(isDark()));
 }
 
-window.addEventListener('scroll', scrollActive)
-
-// Change background header
-function scrollHeader() {
-  const nav = document.getElementById('header')
-  if (this.scrollY >= 80) nav.classList.add('scroll-header'); else nav.classList.remove('scroll-header')
-}
-
-window.addEventListener('scroll', scrollHeader)
-
-// Show scroll up
-function scrollUp() {
-  const scrollUp = document.getElementById('scroll-up')
-  if (this.scrollY >= 560) scrollUp.classList.add('show-scroll'); else scrollUp.classList.remove('show-scroll')
-}
-
-window.addEventListener('scroll', scrollUp)
-
-// DARK LIGHT THEME
-const themeButton = document.getElementById('theme-button')
-darkTheme = 'dark-theme'
-iconTheme = 'uil-sun'
-
-const selectedTheme = localStorage.getItem('selected-theme')
-const selectedIcon = localStorage.getItem('selected-icon')
-
-const getCurrentTheme = () => document.body.classList.contains(darkTheme) ? 'dark' : 'light'
-const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? 'uil-moon' : 'uil-sun'
-
-if (selectedTheme) {
-  document.body.classList[selectedTheme === 'dark' ? 'add' : 'remove'](darkTheme)
-  themeButton.classList[selectedIcon === 'uil-moon' ? 'add' : 'remove'](iconTheme)
-}
-
+themeButton.hidden = false;
+updateThemeButton();
+systemTheme.addEventListener('change', updateThemeButton);
 themeButton.addEventListener('click', () => {
-  document.body.classList.toggle(darkTheme)
-  themeButton.classList.toggle(iconTheme)
-
-  localStorage.setItem('selected-theme', getCurrentTheme())
-  localStorage.setItem('selected-icon', getCurrentIcon())
+  root.dataset.theme = isDark() ? 'light' : 'dark';
+  updateThemeButton();
+  try {
+    localStorage.setItem('selected-theme', root.dataset.theme);
+  } catch {
+    // Keep the current selection even if it cannot be saved.
+  }
 });
 
-(function () {
-  emailjs.init('user_QuPTGsbBPFfe1R88S47jJ')
-})();
+const form = document.querySelector('#contact-form');
+const sendButton = form.querySelector('button[type="submit"]');
+const status = form.querySelector('.form-status');
+let emailClient;
 
-window.onload = function () {
-  document.getElementById('contact-form').addEventListener('submit', function (event) {
-    event.preventDefault();
-    // generate a five digit number for the contact_number variable
-    this.contact_number.value = Math.random() * 100000 | 0;
+function loadEmailClient() {
+  if (emailClient) return emailClient;
 
-    emailjs.sendForm('service_hhxzn99', 'template_neujd7j', this)
-      .then(function () {
-        window.alert('Se ha enviado el correo exitosamente!');
-      }, function (error) {
-        window.alert('Lo siento, algo ha fallado. Contactame por mi correo electrónico o número de celular.');
-      });
-    document.getElementById('name').value = "";
-    document.getElementById('email').value = "";
-    document.getElementById('project').value = "";
-    document.getElementById('message').value = "";
+  emailClient = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js';
+    script.addEventListener('load', () => resolve(window.emailjs), { once: true });
+    script.addEventListener('error', () => {
+      script.remove();
+      emailClient = undefined;
+      reject(new Error('EmailJS no disponible'));
+    }, { once: true });
+    document.head.append(script);
   });
+  return emailClient;
 }
+
+form.hidden = false;
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (sendButton.disabled) return;
+
+  sendButton.disabled = true;
+  status.textContent = 'Enviando mensaje…';
+  form.elements.namedItem('contact_number').value = Math.floor(10000 + Math.random() * 90000);
+
+  try {
+    const client = await loadEmailClient();
+    await client.sendForm('service_hhxzn99', 'template_neujd7j', form, 'user_QuPTGsbBPFfe1R88S47jJ');
+    form.reset();
+    status.textContent = 'Mensaje enviado.';
+  } catch {
+    status.textContent = 'No se pudo enviar el mensaje. Puedes intentarlo de nuevo o usar el enlace de correo.';
+  } finally {
+    sendButton.disabled = false;
+  }
+});
