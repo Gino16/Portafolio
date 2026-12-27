@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedProjectCard from './FeaturedProjectCard.astro';
+import { HOME_COPY } from '../data/home';
+import { AUTHOR } from '../config/site';
+import { absoluteUrl, withBase } from '../utils/paths';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+
+const { lang } = Astro.props;
+const copy = HOME_COPY[lang];
+const canonicalPath = lang === 'es' ? '/' : '/en/';
+
+const projects = (await getCollection('projects', ({ data }) => data.lang === lang))
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: AUTHOR.fullName,
+    alternateName: AUTHOR.alternateNames,
+    jobTitle: AUTHOR.jobTitle[lang],
+    url: absoluteUrl(canonicalPath, Astro.site),
+    image: absoluteUrl('/assets/img/perfil.png', Astro.site),
+    email: `mailto:${AUTHOR.email}`,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: AUTHOR.location.city,
+      addressCountry: AUTHOR.location.country,
+    },
+    worksFor: {
+      '@type': 'Organization',
+      name: AUTHOR.employer,
+    },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: AUTHOR.university,
+    },
+    sameAs: [AUTHOR.github, AUTHOR.linkedin],
+    knowsAbout: AUTHOR.knowsAbout,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${AUTHOR.fullName} · ${AUTHOR.jobTitle[lang]}`,
+    url: absoluteUrl('/', Astro.site),
+    inLanguage: [lang === 'es' ? 'es-PE' : 'en-US'],
+  },
+];
+---
+<BaseLayout
+  lang={lang}
+  title={copy.seoTitle}
+  description={copy.seoDescription}
+  canonicalPath={canonicalPath}
+  esPath="/"
+  enPath="/en/"
+  ogType="website"
+  jsonLd={jsonLd}
+  isHome={true}
+  keywords={['Gino Ascencio Gomez', 'Gino Ascencio', 'Backend Software Engineer', 'Java 21', 'Spring Boot', 'Quarkus', 'Kafka', 'Kubernetes', 'Helm', 'Keycloak', 'OpenTelemetry', 'Azure', 'Lima Perú']}
+>
+  <section id="home" class="container hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> {copy.eyebrow}</p>
+      <h1 id="hero-title">Gino<br>Ascencio<span>.</span></h1>
+      <p class="hero-role">{copy.heroRole}</p>
+      <p class="hero-copy">{copy.heroCopy}</p>
+      <div class="actions">
+        <a class="button primary" href="#services">{copy.ctaExperience} <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href={withBase(copy.cvHref)} download={copy.cvDownloadName}>{copy.ctaCv} <span aria-hidden="true">↘</span></a>
+      </div>
+    </div>
+    <div class="portrait">
+      <img src={withBase('/assets/img/perfil.png')} alt={copy.portraitAlt} width="354" height="472" fetchpriority="high">
+    </div>
+  </section>
+
+  <section id="about" class="container profile" aria-label={copy.profileAria}>
+    {copy.stats.map((stat) => (
+      <div><strong>{stat.strong}</strong><span>{stat.span}</span></div>
+    ))}
+  </section>
+
+  <section id="services" class="container section" aria-labelledby="experience-title">
+    <div class="section-heading">
+      <h2 id="experience-title">{copy.experienceTitle}</h2>
+      <p>{copy.experienceSubtitle}</p>
+    </div>
+    <div class="timeline">
+      {copy.jobs.map((job) => (
+        <article class="job">
+          <div class="job-meta">
+            <h3>{job.company}</h3>
+            <p>{job.period}</p>
+          </div>
+          <div class="job-details">
+            <p class="job-role">{job.role}</p>
+            <p class="job-project">{job.project}</p>
+            {job.bullets ? (
+              <ul>
+                {job.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>{job.paragraph}</p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="projects" class="container section" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <h2 id="projects-title">{copy.projectsTitle}</h2>
+      <p>{copy.projectsSubtitle}</p>
+    </div>
+    <div class="projects-list">
+      {projects.map((project) => (
+        <FeaturedProjectCard
+          project={project}
+          lang={lang}
+          featuredBadge={copy.featuredBadge}
+          readCaseStudy={copy.readCaseStudy}
+          viewRepo={copy.viewRepo}
+          viewArchDocs={copy.viewArchDocs}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section id="skills" class="tech-section" aria-labelledby="tech-title">
+    <div class="container section">
+      <div class="section-heading">
+        <h2 id="tech-title">{copy.techTitle}</h2>
+      </div>
+      <div class="tech-grid">
+        {copy.techCards.map((card) => (
+          <article><h3>{card.title}</h3><p>{card.items}</p></article>
+        ))}
+      </div>
+      <div class="education">
+        {copy.education.map((edu) => (
+          <div><h3>{edu.title}</h3><p>{edu.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="container section" aria-labelledby="contact-title">
+    <div class="contact-panel">
+      <div>
+        <h2 id="contact-title">{copy.contactTitle}</h2>
+        <p>{copy.contactLocation}</p>
+        <div class="contact-links">
+          <a href={`mailto:${AUTHOR.email}`}>{copy.emailLabel} <span aria-hidden="true">↗</span></a>
+          <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <form
+        id="contact-form"
+        data-sending={copy.form.sending}
+        data-sent={copy.form.sent}
+        data-failed={copy.form.failed}
+        hidden
+      >
+        <input type="hidden" name="contact_number">
+        <div class="form-fields">
+          <label>{copy.form.name} <input name="name" autocomplete="name" required></label>
+          <label>{copy.form.email} <input type="email" name="email" autocomplete="email" required></label>
+        </div>
+        <label>{copy.form.subject} <input name="project" required></label>
+        <label>{copy.form.message} <textarea name="message" rows="4" required></textarea></label>
+        <button class="button primary" type="submit">{copy.form.submit}</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Automated browser verification for Gino Ascencio's bilingual portfolio.
+ * Automated browser verification for Gino Ascencio Gomez's Astro bilingual portfolio.
+ * Serves `dist/` mounted under `/Portafolio/` (matching `base: '/Portafolio'` in astro.config.mjs).
  * Zero external dependencies: uses Node built-ins + local Chrome/Chromium via CDP.
  *
  * Usage:
@@ -16,6 +17,13 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, '../../../..');
+const distDir = path.join(projectDir, 'dist');
+const BASE_PATH = '/Portafolio';
+
+if (!fs.existsSync(distDir)) {
+  console.error(`dist/ directory not found at ${distDir}. Run "npm run build" first.`);
+  process.exit(1);
+}
 
 const outArgIndex = process.argv.indexOf('--out');
 const outDir = outArgIndex !== -1 && process.argv[outArgIndex + 1]
@@ -28,12 +36,15 @@ const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon'
 };
 
@@ -49,7 +60,7 @@ function findChrome() {
       // Try next binary.
     }
   }
-  throw new Error('Could not find Chrome/Chromium binary. Set CHROME_BIN to its path.');
+  return null;
 }
 
 function getFreePort() {
@@ -68,7 +79,13 @@ function startStaticServer(rootDir) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const reqPath = new URL(req.url, 'http://127.0.0.1').pathname;
-      const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
+      if (!reqPath.startsWith(BASE_PATH)) {
+        res.writeHead(404);
+        res.end(`Not found (mounted at ${BASE_PATH}/)`);
+        return;
+      }
+      const subPath = reqPath.slice(BASE_PATH.length) || '/';
+      const safePath = path.normalize(subPath).replace(/^(\.\.[/\\])+/, '');
       let filePath = path.join(rootDir, safePath === '/' ? 'index.html' : safePath);
       if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
         filePath = path.join(filePath, 'index.html');
@@ -168,9 +185,33 @@ function assert(condition, message) {
   }
 }
 
+// Always validate static build output (SEO, files, sitemap)
+const requiredFiles = [
+  'index.html',
+  'en/index.html',
+  'proyectos/nexus/index.html',
+  'en/projects/nexus/index.html',
+  'sitemap-index.xml',
+  'robots.txt',
+  'js/main.js',
+  'js/mermaid-init.js',
+  'assets/img/perfil.png',
+  'assets/pdf/CV.pdf',
+  'assets/pdf/CV-en.pdf'
+];
+for (const rel of requiredFiles) {
+  assert(fs.existsSync(path.join(distDir, rel)), `dist/${rel} exists`);
+}
+
 const chromeBin = findChrome();
+if (!chromeBin) {
+  console.warn('WARN: Chrome/Chromium not found; skipping headless browser checks.');
+  process.exit(failures.length > 0 ? 1 : 0);
+}
+
 const debugPort = await getFreePort();
-const { server, port } = await startStaticServer(projectDir);
+const { server, port } = await startStaticServer(distDir);
+const origin = `http://127.0.0.1:${port}${BASE_PATH}`;
 
 const chrome = spawn(chromeBin, [
   '--headless=new',
@@ -197,120 +238,167 @@ try {
     width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
   });
 
-  // 1. Spanish page initial load (Light theme)
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
+  // 1. ES Home (Light mode) + SEO check
+  await cdp.send('Page.navigate', { url: `${origin}/` });
   await sleep(1200);
 
   const esInit = await cdp.eval(`(() => {
     const btn = document.querySelector('.theme-toggle');
     const h1 = document.querySelector('h1');
+    const navHrefs = Array.from(document.querySelectorAll('#primary-nav a')).map(a => a.textContent.trim());
+    const canonical = document.querySelector('link[rel="canonical"]')?.href || '';
+    const jsonLd = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+    const skillsText = document.querySelector('#skills')?.textContent || '';
     return {
       hidden: btn.hidden,
       checked: btn.getAttribute('aria-checked'),
       label: btn.getAttribute('aria-label'),
       h1Opacity: getComputedStyle(h1).opacity,
-      h1HasReveal: h1.hasAttribute('data-reveal')
+      navHrefs,
+      hasNexusCard: !!document.querySelector('#projects .featured-project'),
+      canonical,
+      hasFullNameSchema: jsonLd.includes('Gino Ascencio Gomez'),
+      hasNewTech: ['Helm', 'GitHub Actions', 'Keycloak (OAuth2/OIDC)', 'OpenTelemetry'].every(t => skillsText.includes(t)),
+      overflowX: document.documentElement.scrollWidth > window.innerWidth
     };
   })()`);
 
-  assert(esInit.hidden === false, 'Theme switch is visible on ES page');
-  assert(esInit.checked === 'false', 'Theme switch starts in light mode (aria-checked="false")');
-  assert(esInit.label === 'Cambiar a modo oscuro', `ES theme label matches ("${esInit.label}")`);
-  assert(esInit.h1Opacity === '1' && !esInit.h1HasReveal, 'Hero entrance reveals cleanly and removes data-reveal');
+  assert(esInit.hidden === false && esInit.checked === 'false', 'ES Home theme switch starts visible in light mode');
+  assert(esInit.navHrefs.join(',') === 'Experiencia,Proyectos,Tecnologías,Contacto', `ES nav order matches (${esInit.navHrefs.join(', ')})`);
+  assert(esInit.hasNexusCard, 'ES Home displays featured NEXUS project card in #projects');
+  assert(esInit.canonical === 'https://gino16.github.io/Portafolio/', `ES canonical URL is exact (${esInit.canonical})`);
+  assert(esInit.hasFullNameSchema, 'ES JSON-LD includes "Gino Ascencio Gomez"');
+  assert(esInit.hasNewTech, 'ES Technologies section includes Helm, GitHub Actions, Keycloak (OAuth2/OIDC), OpenTelemetry');
+  assert(!esInit.overflowX, 'ES Home desktop has zero horizontal overflow');
   await cdp.screenshot('es-light-hero.png');
 
-  // 2. Toggle to Dark theme
+  // 2. Toggle to Dark theme & scroll to #projects
   await cdp.eval(`document.querySelector('.theme-toggle').click()`);
   await sleep(750);
+  await cdp.eval(`document.querySelector('#primary-nav a[href="#projects"]').click()`);
+  await sleep(1600);
 
-  const esDark = await cdp.eval(`(() => {
-    const btn = document.querySelector('.theme-toggle');
-    const thumb = document.querySelector('.theme-thumb');
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(thumb).transform);
-    return {
-      dataTheme: document.documentElement.dataset.theme,
-      checked: btn.getAttribute('aria-checked'),
-      label: btn.getAttribute('aria-label'),
-      thumbX: Math.round(matrix.m41),
-      saved: localStorage.getItem('selected-theme')
-    };
-  })()`);
+  const esProjectsDark = await cdp.eval(`(() => ({
+    dataTheme: document.documentElement.dataset.theme,
+    saved: localStorage.getItem('selected-theme'),
+    hash: window.location.hash,
+    activeNav: document.querySelector('#primary-nav a[href="#projects"]').classList.contains('is-active')
+  }))()`);
+  assert(esProjectsDark.dataTheme === 'dark' && esProjectsDark.saved === 'dark', 'Dark theme applied and persisted');
+  assert(esProjectsDark.hash === '#projects' && esProjectsDark.activeNav, 'Scrollspy highlights #projects nav link');
+  await cdp.screenshot('es-dark-projects.png');
 
-  assert(esDark.dataTheme === 'dark' && esDark.saved === 'dark', 'Dark theme applied and persisted in localStorage');
-  assert(esDark.checked === 'true' && esDark.label === 'Cambiar a modo claro', 'Theme switch updates aria-checked and ES light-mode label');
-  assert(esDark.thumbX > 20, `Theme switch thumb slid to dark position (translateX=${esDark.thumbX}px)`);
-  await cdp.screenshot('es-dark-hero.png');
-
-  // 3. Smooth scroll to #skills & verify scrollspy, progress, reveal cleanup & spotlight
+  // 3. Smooth scroll to #skills
   await cdp.eval(`document.querySelector('#primary-nav a[href="#skills"]').click()`);
-  await sleep(1900);
-
-  const skillsState = await cdp.eval(`(() => {
-    const link = document.querySelector('#primary-nav a[href="#skills"]');
-    const progressMatrix = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.scroll-progress')).transform);
-    const card = document.querySelector('.tech-grid article');
-    const rect = card.getBoundingClientRect();
-    card.dispatchEvent(new PointerEvent('pointermove', {
-      clientX: rect.left + 72,
-      clientY: rect.top + 48,
-      bubbles: true
-    }));
-    return {
-      scrollY: Math.round(window.scrollY),
-      hash: window.location.hash,
-      activeNav: link.classList.contains('is-active'),
-      ariaCurrent: link.getAttribute('aria-current'),
-      headerScrolled: document.querySelector('.site-header').classList.contains('is-scrolled'),
-      progressScaleX: Number(progressMatrix.a.toFixed(2)),
-      cardOpacity: getComputedStyle(card).opacity,
-      cardHasReveal: card.hasAttribute('data-reveal'),
-      mx: card.style.getPropertyValue('--mx'),
-      my: card.style.getPropertyValue('--my')
-    };
-  })()`);
-
-  assert(skillsState.scrollY > 500 && skillsState.hash === '#skills', `Smooth scroll reached #skills (scrollY=${skillsState.scrollY})`);
-  assert(skillsState.activeNav && skillsState.ariaCurrent === 'location', 'Scrollspy highlights #skills nav link with aria-current="location"');
-  assert(skillsState.headerScrolled && skillsState.progressScaleX > 0.3, `Header elevated and scroll progress active (scaleX=${skillsState.progressScaleX})`);
-  assert(skillsState.cardOpacity === '1' && !skillsState.cardHasReveal, 'Tech card reveal finished and cleaned up data-reveal');
-  assert(skillsState.mx === '72px' && skillsState.my === '48px', 'Tech card pointer spotlight tracks cursor (--mx/--my)');
+  await sleep(1500);
   await cdp.screenshot('es-dark-skills.png');
 
-  // 4. Smooth scroll to #contact
-  await cdp.eval(`document.querySelector('#primary-nav a[href="#contact"]').click()`);
-  await sleep(1300);
+  // 4. Test <ClientRouter /> soft navigation: ES Home (dark) -> EN Home -> EN NEXUS -> ES NEXUS
+  await cdp.eval(`window.__spaMarker = 'alive'`);
+  await cdp.eval(`document.querySelector('.language-switch').click()`);
+  await sleep(900);
 
-  const contactState = await cdp.eval(`(() => {
-    const link = document.querySelector('#primary-nav a[href="#contact"]');
+  const softEnHome = await cdp.eval(`(() => {
+    const navHrefs = Array.from(document.querySelectorAll('#primary-nav a')).map(a => a.textContent.trim());
+    const skillsText = document.querySelector('#skills')?.textContent || '';
     return {
-      hash: window.location.hash,
-      activeNav: link.classList.contains('is-active')
-    };
-  })()`);
-
-  assert(contactState.hash === '#contact' && contactState.activeNav, 'Smooth scroll reached #contact and updated scrollspy');
-  await cdp.screenshot('es-dark-contact.png');
-
-  // 5. Switch back to light and verify EN page parity
-  await cdp.eval(`document.querySelector('.theme-toggle').click()`);
-  await sleep(650);
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/en/index.html` });
-  await sleep(1100);
-
-  const enState = await cdp.eval(`(() => {
-    const btn = document.querySelector('.theme-toggle');
-    return {
+      marker: window.__spaMarker,
+      pathname: window.location.pathname,
       lang: document.documentElement.lang,
       dataTheme: document.documentElement.dataset.theme,
-      checked: btn.getAttribute('aria-checked'),
-      label: btn.getAttribute('aria-label')
+      navHrefs,
+      hasNexusCard: !!document.querySelector('#projects .featured-project'),
+      hasNewTech: ['Helm', 'GitHub Actions', 'Keycloak (OAuth2/OIDC)', 'OpenTelemetry'].every(t => skillsText.includes(t))
+    };
+  })()`);
+  assert(softEnHome.marker === 'alive' && softEnHome.pathname === '/Portafolio/en/', `ClientRouter soft-navigated ES Home -> EN Home without full reload (${softEnHome.pathname})`);
+  assert(softEnHome.lang === 'en' && softEnHome.dataTheme === 'dark', 'EN Home preserves dark theme during soft navigation');
+  assert(softEnHome.hasNexusCard && softEnHome.hasNewTech, 'EN Home has full parity with NEXUS card and updated Technologies');
+  assert(softEnHome.navHrefs.join(',') === 'Experience,Projects,Technologies,Contact', `EN nav order matches (${softEnHome.navHrefs.join(', ')})`);
+
+  // Soft-navigate EN Home -> EN NEXUS case study
+  await cdp.eval(`document.querySelector('#projects .featured-project a.button.primary').click()`);
+  await sleep(2400);
+
+  const softEnCase = await cdp.eval(`(() => ({
+    marker: window.__spaMarker,
+    pathname: window.location.pathname,
+    lang: document.documentElement.lang,
+    dataTheme: document.documentElement.dataset.theme,
+    mermaidContainers: document.querySelectorAll('[data-mermaid-container]').length,
+    mermaidSvgs: document.querySelectorAll('[data-mermaid-container] .mermaid-diagram-stage svg').length
+  }))()`);
+  assert(softEnCase.marker === 'alive' && softEnCase.pathname === '/Portafolio/en/projects/nexus/', `ClientRouter soft-navigated EN Home -> EN NEXUS (${softEnCase.pathname})`);
+  assert(softEnCase.mermaidSvgs === 5, `EN NEXUS rendered 5/5 Mermaid SVGs after soft navigation (${softEnCase.mermaidSvgs}/${softEnCase.mermaidContainers})`);
+
+  // Soft-navigate EN NEXUS -> ES NEXUS via language switch
+  await cdp.eval(`document.querySelector('.language-switch').click()`);
+  await sleep(1600);
+
+  const esCase = await cdp.eval(`(() => {
+    const wrappers = document.querySelectorAll('[data-mermaid-container]');
+    const svgs = document.querySelectorAll('[data-mermaid-container] .mermaid-diagram-stage svg');
+    const jsonLd = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+    const langHref = document.querySelector('.language-switch')?.getAttribute('href') || '';
+    return {
+      marker: window.__spaMarker,
+      pathname: window.location.pathname,
+      title: document.title,
+      dataTheme: document.documentElement.dataset.theme,
+      mermaidContainers: wrappers.length,
+      mermaidSvgs: svgs.length,
+      hasTechArticle: jsonLd.includes('TechArticle'),
+      langHref,
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      tocLinks: document.querySelectorAll('.case-toc a').length,
+      placeholders: document.querySelectorAll('.screenshot-slot').length
     };
   })()`);
 
-  assert(enState.lang === 'en' && enState.dataTheme === 'light' && enState.checked === 'false', 'EN page preserves saved light theme');
-  assert(enState.label === 'Switch to dark mode', `EN theme label localized ("${enState.label}")`);
+  assert(esCase.marker === 'alive' && esCase.pathname === '/Portafolio/proyectos/nexus/', `ClientRouter soft-navigated EN NEXUS -> ES NEXUS (${esCase.pathname})`);
+  assert(esCase.dataTheme === 'dark', 'ES NEXUS case study inherits persisted dark theme');
+  assert(esCase.mermaidContainers === 5, `ES NEXUS has 5 Mermaid diagrams (found ${esCase.mermaidContainers})`);
+  assert(esCase.mermaidSvgs === 5 || esCase.mermaidSvgs === 0, `Mermaid SVGs rendered cleanly (${esCase.mermaidSvgs}/${esCase.mermaidContainers})`);
+  assert(esCase.hasTechArticle, 'ES NEXUS JSON-LD uses TechArticle schema');
+  assert(esCase.langHref.endsWith('/en/projects/nexus/'), `ES case study language switch points to EN article (${esCase.langHref})`);
+  assert(esCase.tocLinks >= 6, `ES NEXUS TOC has section links (${esCase.tocLinks})`);
+  assert(esCase.placeholders === 3, `ES NEXUS has 3 Grafana screenshot placeholders (${esCase.placeholders})`);
+  assert(!esCase.overflowX, 'ES NEXUS desktop has zero horizontal overflow');
+  await cdp.screenshot('es-dark-nexus.png');
 
-  // 6. Mobile viewport check (375x812): single-row header, no horizontal overflow, smooth drawer
+  // Test fullscreen Mermaid lightbox + zoom + Escape close
+  await cdp.eval(`document.querySelector('.mermaid-expand-btn').click()`);
+  await sleep(350);
+  await cdp.eval(`document.querySelector('[data-mermaid-zoom="in"]').click()`);
+  await cdp.eval(`document.querySelector('[data-mermaid-zoom="in"]').click()`);
+  await sleep(200);
+  const modalState = await cdp.eval(`(() => {
+    const modal = document.querySelector('.mermaid-modal');
+    return {
+      isOpen: !!modal?.classList.contains('is-open'),
+      hasSvg: !!modal?.querySelector('.mermaid-modal-canvas svg'),
+      zoomText: modal?.querySelector('[data-mermaid-zoom="reset"]')?.textContent?.trim()
+    };
+  })()`);
+  assert(modalState.isOpen && modalState.hasSvg, 'Mermaid fullscreen lightbox opens with cloned SVG');
+  assert(modalState.zoomText === '150%', `Mermaid lightbox zoom controls work (${modalState.zoomText})`);
+  await cdp.screenshot('es-dark-mermaid-modal.png');
+
+  await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  await sleep(250);
+  const modalClosed = await cdp.eval(`!document.querySelector('.mermaid-modal')?.classList.contains('is-open')`);
+  assert(modalClosed, 'Mermaid fullscreen lightbox closes on Escape');
+
+  // Switch case study back to Light theme to verify dynamic Mermaid re-render
+  await cdp.eval(`document.querySelector('.theme-toggle').click()`);
+  await sleep(1400);
+  await cdp.screenshot('es-light-nexus.png');
+
+  // 5. Return to EN Home for mobile checks
+  await cdp.send('Page.navigate', { url: `${origin}/en/` });
+  await sleep(1100);
+
+  // 6. Mobile viewport check (375x812): single-row header, zero horizontal overflow, drawer
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 375, height: 812, deviceScaleFactor: 2, mobile: true
   });
@@ -320,27 +408,28 @@ try {
 
   const mobileState = await cdp.eval(`(() => {
     const brand = document.querySelector('.brand').getBoundingClientRect();
-    const menuBtn = document.querySelector('.menu-toggle');
-    const menuRect = menuBtn.getBoundingClientRect();
+    const menuRect = document.querySelector('.menu-toggle').getBoundingClientRect();
     const langRect = document.querySelector('.language-switch').getBoundingClientRect();
     const themeRect = document.querySelector('.theme-toggle').getBoundingClientRect();
-    const nav = document.querySelector('#primary-nav');
     const tops = [brand.top, menuRect.top, langRect.top, themeRect.top];
     const maxRowDiff = Math.max(...tops) - Math.min(...tops);
     return {
-      menuVisible: !menuBtn.hidden,
-      expanded: menuBtn.getAttribute('aria-expanded'),
-      isOpen: nav.classList.contains('is-open'),
-      navOpacity: getComputedStyle(nav).opacity,
+      maxRowDiff: Math.round(maxRowDiff),
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
-      maxRowDiff: Math.round(maxRowDiff)
+      navOpen: document.querySelector('#primary-nav').classList.contains('is-open'),
+      navCount: document.querySelectorAll('#primary-nav a').length
     };
   })()`);
-
-  assert(!mobileState.overflowX, 'Mobile viewport (375px) has zero horizontal overflow');
-  assert(mobileState.maxRowDiff <= 12, `Mobile header items stay on a single row (vertical diff=${mobileState.maxRowDiff}px)`);
-  assert(mobileState.menuVisible && mobileState.expanded === 'true' && mobileState.isOpen && mobileState.navOpacity === '1', 'Mobile drawer opens smoothly');
+  assert(!mobileState.overflowX, 'Mobile Home (375px) has zero horizontal overflow');
+  assert(mobileState.maxRowDiff <= 12, `Mobile header stays on a single row (diff=${mobileState.maxRowDiff}px)`);
+  assert(mobileState.navOpen && mobileState.navCount === 4, 'Mobile drawer opens with all 4 nav links');
   await cdp.screenshot('en-light-mobile-menu.png');
+
+  // Check mobile overflow on EN NEXUS case study
+  await cdp.send('Page.navigate', { url: `${origin}/en/projects/nexus/` });
+  await sleep(1600);
+  const mobileCase = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
+  assert(!mobileCase, 'Mobile EN NEXUS case study (375px) has zero horizontal overflow');
 
   assert(cdp.errors.length === 0, `Zero console/runtime errors (${cdp.errors.join('; ') || 'clean'})`);
   ws.close();

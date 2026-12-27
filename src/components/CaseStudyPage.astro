@@ -1,0 +1,155 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR } from '../config/site';
+import { absoluteUrl, withBase } from '../utils/paths';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  lang: 'es' | 'en';
+}
+
+const { entry, lang } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+
+const esPath = `/proyectos/${data.translationSlug}/`;
+const enPath = `/en/projects/${data.translationSlug}/`;
+const canonicalPath = lang === 'es' ? esPath : enPath;
+const backHref = withBase(lang === 'es' ? '/#projects' : '/en/#projects');
+
+const tocItems = headings.filter((h) => h.depth === 2);
+
+const labels = lang === 'es'
+  ? {
+      back: 'Volver a proyectos',
+      badge: 'Caso de estudio técnico',
+      tocTitle: 'Contenido',
+      repo: 'Ver repositorio en GitHub',
+      arch: 'Documentación de arquitectura',
+      ctaTitle: '¿Quieres revisar el código o los ADRs?',
+      ctaText: 'Todo el monorepo Maven, los contratos OpenAPI/AsyncAPI, el chart de Helm y el pipeline CI/CD están disponibles públicamente en GitHub.',
+      publishedLabel: new Intl.DateTimeFormat('es-PE', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).format(data.publishedAt),
+    }
+  : {
+      back: 'Back to projects',
+      badge: 'Technical case study',
+      tocTitle: 'Contents',
+      repo: 'View GitHub repository',
+      arch: 'Architecture docs',
+      ctaTitle: 'Want to inspect the code or ADRs?',
+      ctaText: 'The full Maven monorepo, OpenAPI/AsyncAPI contracts, Helm chart, and CI/CD workflow are publicly available on GitHub.',
+      publishedLabel: new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).format(data.publishedAt),
+    };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: `${data.title} — ${data.subtitle}`,
+  description: data.seoDescription,
+  url: absoluteUrl(canonicalPath, Astro.site),
+  datePublished: data.publishedAt.toISOString(),
+  dateModified: (data.updatedAt ?? data.publishedAt).toISOString(),
+  inLanguage: lang === 'es' ? 'es-PE' : 'en-US',
+  keywords: data.keywords.join(', '),
+  codeRepository: data.repoUrl,
+  author: {
+    '@type': 'Person',
+    name: AUTHOR.fullName,
+    alternateName: AUTHOR.alternateNames,
+    url: absoluteUrl(lang === 'es' ? '/' : '/en/', Astro.site),
+  },
+  publisher: {
+    '@type': 'Person',
+    name: AUTHOR.fullName,
+  },
+};
+---
+<BaseLayout
+  lang={lang}
+  title={`${data.title} — ${data.subtitle} · ${AUTHOR.fullName}`}
+  description={data.seoDescription}
+  canonicalPath={canonicalPath}
+  esPath={esPath}
+  enPath={enPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  isHome={false}
+  activeNav="projects"
+  keywords={data.keywords}
+>
+  <article class="case-study-page">
+    <header class="container case-hero">
+      <a class="case-back" href={backHref}>
+        <span aria-hidden="true">←</span> {labels.back}
+      </a>
+      <div class="case-meta">
+        <span class="case-badge">{labels.badge}</span>
+        <time datetime={data.publishedAt.toISOString()}>{labels.publishedLabel}</time>
+        <span class="case-meta-sep" aria-hidden="true">·</span>
+        <span>{data.readingTime}</span>
+      </div>
+      <h1>{data.title}</h1>
+      <p class="case-subtitle">{data.subtitle}</p>
+      <ul class="stack-tags" aria-label={lang === 'es' ? 'Stack tecnológico' : 'Tech stack'}>
+        {data.stack.map((tech) => (
+          <li>{tech}</li>
+        ))}
+      </ul>
+      <div class="case-hero-actions">
+        <a class="button primary" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+          {labels.repo} <span aria-hidden="true">↗</span>
+        </a>
+        <a class="button secondary" href={data.archDocsUrl} target="_blank" rel="noopener noreferrer">
+          {labels.arch} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="container case-layout">
+      <div class="prose">
+        <Content />
+
+        <aside class="case-footer-cta">
+          <div>
+            <strong>{labels.ctaTitle}</strong>
+            <p>{labels.ctaText}</p>
+          </div>
+          <div class="case-footer-cta-actions">
+            <a class="button primary" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a class="button secondary" href={backHref}>
+              {labels.back}
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      {tocItems.length > 0 && (
+        <aside class="case-toc" aria-label={labels.tocTitle}>
+          <p class="case-toc-title">{labels.tocTitle}</p>
+          <ul>
+            {tocItems.map((heading) => (
+              <li class={`toc-depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </article>
+
+  <script type="module" src={withBase('/js/mermaid-init.js')}></script>
+</BaseLayout>

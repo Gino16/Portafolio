@@ -1,0 +1,570 @@
+/* Case Study / Engineering Blog Styles
+   Reuses exact tokens from global.css so light/dark mode and typography stay unified. */
+
+.case-study-page {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.case-hero {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(1.75rem, 3.5vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 680;
+  text-decoration: none;
+  padding: 0.3rem 0.65rem;
+  margin-left: -0.65rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.25s var(--ease-out), transform 0.3s var(--ease-spring);
+}
+.case-back:hover {
+  background: var(--accent-soft);
+  transform: translateX(-3px);
+}
+
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  margin-top: 1.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 560;
+}
+.case-meta .case-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.case-meta-sep {
+  opacity: 0.55;
+}
+
+.case-hero h1 {
+  margin-block: 0.9rem 0.7rem;
+  font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+  font-weight: 780;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  max-width: 22ch;
+}
+
+.case-subtitle {
+  max-width: 48rem;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.case-hero .stack-tags {
+  margin-top: 1.35rem;
+}
+
+.case-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.65rem;
+}
+
+/* Two-column article layout: reading column + sticky Table of Contents */
+.case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: start;
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.case-toc {
+  position: sticky;
+  top: 5.75rem;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+.case-toc-title {
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.case-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.38rem;
+}
+.case-toc li.toc-depth-3 {
+  padding-left: 0.85rem;
+}
+.case-toc a {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.22rem 0.45rem;
+  margin-inline: -0.45rem;
+  border-radius: 0.4rem;
+  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.case-toc a:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Prose typography for technical engineering writeups */
+.prose {
+  min-width: 0;
+  max-width: 72ch;
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.prose > * + * {
+  margin-top: 1.15rem;
+}
+
+.prose h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  margin-top: 3rem;
+  padding-top: 1.65rem;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 6rem;
+}
+.prose > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.prose h3 {
+  font-size: clamp(1.15rem, 1.9vw, 1.35rem);
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  margin-top: 2rem;
+  color: var(--ink);
+  scroll-margin-top: 6rem;
+}
+
+.prose p {
+  color: var(--ink);
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.prose a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  opacity: 0.82;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.9rem 0 0;
+  padding-left: 1.4rem;
+}
+.prose li + li {
+  margin-top: 0.45rem;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+}
+.prose blockquote p {
+  color: var(--muted);
+}
+.prose blockquote p strong {
+  color: var(--ink);
+}
+.prose blockquote > * + * {
+  margin-top: 0.5rem;
+}
+
+.prose code {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.14rem 0.38rem;
+  border-radius: 0.35rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.prose pre.astro-code {
+  margin: 1.4rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.prose pre.astro-code code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4rem 0;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.prose thead {
+  background: var(--accent-soft);
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+.prose th {
+  font-weight: 720;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+/* Mermaid diagram wrapper + fullscreen expand trigger */
+.mermaid-wrapper {
+  position: relative;
+  margin: 1.65rem 0;
+  padding: 2.85rem 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  background: var(--surface);
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+.mermaid-wrapper:hover {
+  border-color: var(--accent);
+}
+.mermaid-wrapper pre.mermaid {
+  margin: 0;
+  background: transparent;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre;
+}
+.mermaid-diagram-stage {
+  cursor: zoom-in;
+  border-radius: 0.55rem;
+}
+.mermaid-diagram-stage:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.mermaid-wrapper svg {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
+.mermaid-expand-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.mermaid-expand-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.mermaid-expand-btn svg {
+  display: block;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+/* Fullscreen Mermaid Lightbox Modal */
+.mermaid-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.6rem, 2vw, 1.5rem);
+  background: rgba(10, 18, 15, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out), visibility 0.22s;
+}
+.mermaid-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.mermaid-modal-dialog {
+  width: min(96vw, 92rem);
+  height: min(92vh, 60rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.mermaid-modal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.mermaid-modal-hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 560;
+}
+.mermaid-modal-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mermaid-modal-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.mermaid-modal-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.mermaid-modal-btn[data-mermaid-zoom="reset"] {
+  min-width: 3.7rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.mermaid-modal-btn[data-mermaid-close] {
+  margin-left: 0.35rem;
+}
+.mermaid-modal-viewport {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mermaid-modal-viewport.is-dragging {
+  cursor: grabbing;
+}
+.mermaid-modal-canvas {
+  padding: 1.5rem;
+  display: grid;
+  place-items: center;
+}
+.mermaid-modal-canvas svg {
+  display: block;
+  max-width: none;
+  max-height: none;
+  height: auto;
+}
+
+@media (max-width: 44rem) {
+  .mermaid-modal-hint {
+    display: none;
+  }
+  .mermaid-modal-bar {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mermaid-modal,
+  .mermaid-expand-btn,
+  .mermaid-modal-btn {
+    transition: none;
+  }
+}
+
+/* Styled Grafana screenshot placeholder slots */
+.screenshot-slot {
+  margin: 1.5rem 0;
+  padding: 1.5rem 1.35rem;
+  border: 1.5px dashed var(--line);
+  border-radius: 0.95rem;
+  background: var(--surface);
+  text-align: center;
+}
+.screenshot-slot-inner {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+}
+.screenshot-slot-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.screenshot-slot-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.screenshot-slot-path {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+.screenshot-slot figcaption {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Article footer CTA */
+.case-footer-cta {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.case-footer-cta p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 34rem;
+}
+.case-footer-cta strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.05rem;
+  margin-bottom: 0.2rem;
+}
+.case-footer-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+@media (max-width: 62rem) {
+  .case-layout {
+    grid-template-columns: 1fr;
+  }
+  .case-toc {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 44rem) {
+  .case-hero h1 {
+    font-size: clamp(1.85rem, 8vw, 2.5rem);
+  }
+  .prose {
+    font-size: 0.98rem;
+  }
+  .mermaid-wrapper {
+    padding: 0.9rem 0.6rem;
+  }
+}
