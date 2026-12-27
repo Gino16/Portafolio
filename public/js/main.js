@@ -201,6 +201,20 @@ function loadEmailClient() {
   return state.emailClient;
 }
 
+function restoreLanguageScroll(clear) {
+  const pending = window.__pendingLangScroll;
+  if (!pending) return;
+
+  const newMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const targetY = pending.y <= 0 ? 0 : Math.min(newMaxScroll, Math.round(pending.ratio * newMaxScroll));
+  window.scrollTo({ top: targetY, behavior: 'instant' });
+
+  if (clear) {
+    delete window.__pendingLangScroll;
+    updateScrollUI();
+  }
+}
+
 function setupRevealAnimations() {
   if (state.revealObserver) {
     state.revealObserver.disconnect();
@@ -269,6 +283,11 @@ function setupRevealAnimations() {
     requestAnimationFrame(() => {
       heroItems.forEach(revealElement);
       if (heroPortrait) revealElement(heroPortrait);
+      scrollTargets.forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          revealElement(el);
+        }
+      });
     });
   });
 
@@ -296,6 +315,20 @@ function bindGlobalListenersOnce() {
   window.__portfolioGlobalInit = true;
 
   document.addEventListener('click', (event) => {
+    const langLink = event.target.closest('.language-switch');
+    if (langLink) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.__pendingLangScroll = {
+        y: window.scrollY,
+        ratio: maxScroll > 0 ? window.scrollY / maxScroll : 0,
+      };
+      if (window.scrollY > 0 && langLink.dataset.preserveHash === 'true') {
+        const cleanUrl = new URL(langLink.href);
+        cleanUrl.hash = '';
+        langLink.href = cleanUrl.href;
+      }
+    }
+
     if (narrowScreen.matches && state.menuButton && state.navigation) {
       const isOpen = state.menuButton.getAttribute('aria-expanded') === 'true';
       if (isOpen && !state.navigation.contains(event.target) && !state.menuButton.contains(event.target)) {
@@ -337,6 +370,7 @@ function bindGlobalListenersOnce() {
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
   window.addEventListener('resize', requestScrollUpdate, { passive: true });
   window.addEventListener('hashchange', () => updateLanguageLink());
+  document.addEventListener('astro:after-swap', () => restoreLanguageScroll(false));
   narrowScreen.addEventListener('change', updateNavigation);
   systemTheme.addEventListener('change', updateThemeButton);
 }
@@ -447,7 +481,11 @@ function initPage() {
     });
   }
 
-  updateScrollUI();
+  if (window.__pendingLangScroll) {
+    restoreLanguageScroll(true);
+  } else {
+    updateScrollUI();
+  }
   setupRevealAnimations();
 
   document.querySelectorAll('.tech-grid article').forEach((card) => {

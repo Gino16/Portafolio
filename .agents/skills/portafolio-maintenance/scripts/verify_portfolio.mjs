@@ -308,11 +308,13 @@ try {
       dataTheme: document.documentElement.dataset.theme,
       navHrefs,
       hasNexusCard: !!document.querySelector('#projects .featured-project'),
-      hasNewTech: ['Helm', 'GitHub Actions', 'Keycloak (OAuth2/OIDC)', 'OpenTelemetry'].every(t => skillsText.includes(t))
+      hasNewTech: ['Helm', 'GitHub Actions', 'Keycloak (OAuth2/OIDC)', 'OpenTelemetry'].every(t => skillsText.includes(t)),
+      scrollY: Math.round(window.scrollY)
     };
   })()`);
   assert(softEnHome.marker === 'alive' && softEnHome.pathname === '/Portafolio/en/', `ClientRouter soft-navigated ES Home -> EN Home without full reload (${softEnHome.pathname})`);
   assert(softEnHome.lang === 'en' && softEnHome.dataTheme === 'dark', 'EN Home preserves dark theme during soft navigation');
+  assert(softEnHome.scrollY > 400, `Language switch preserves scroll position on Home (scrollY=${softEnHome.scrollY})`);
   assert(softEnHome.hasNexusCard && softEnHome.hasNewTech, 'EN Home has full parity with NEXUS card and updated Technologies');
   assert(softEnHome.navHrefs.join(',') === 'Experience,Projects,Technologies,Contact', `EN nav order matches (${softEnHome.navHrefs.join(', ')})`);
 
@@ -331,7 +333,9 @@ try {
   assert(softEnCase.marker === 'alive' && softEnCase.pathname === '/Portafolio/en/projects/nexus/', `ClientRouter soft-navigated EN Home -> EN NEXUS (${softEnCase.pathname})`);
   assert(softEnCase.mermaidSvgs === 5, `EN NEXUS rendered 5/5 Mermaid SVGs after soft navigation (${softEnCase.mermaidSvgs}/${softEnCase.mermaidContainers})`);
 
-  // Soft-navigate EN NEXUS -> ES NEXUS via language switch
+  // Scroll inside EN NEXUS and switch language -> verify scroll position is preserved
+  await cdp.eval(`window.scrollTo({ top: 1200, behavior: 'instant' })`);
+  await sleep(200);
   await cdp.eval(`document.querySelector('.language-switch').click()`);
   await sleep(1600);
 
@@ -345,6 +349,7 @@ try {
       pathname: window.location.pathname,
       title: document.title,
       dataTheme: document.documentElement.dataset.theme,
+      scrollY: Math.round(window.scrollY),
       mermaidContainers: wrappers.length,
       mermaidSvgs: svgs.length,
       hasTechArticle: jsonLd.includes('TechArticle'),
@@ -356,6 +361,7 @@ try {
   })()`);
 
   assert(esCase.marker === 'alive' && esCase.pathname === '/Portafolio/proyectos/nexus/', `ClientRouter soft-navigated EN NEXUS -> ES NEXUS (${esCase.pathname})`);
+  assert(esCase.scrollY > 800, `Language switch preserves scroll position inside NEXUS (scrollY=${esCase.scrollY})`);
   assert(esCase.dataTheme === 'dark', 'ES NEXUS case study inherits persisted dark theme');
   assert(esCase.mermaidContainers === 5, `ES NEXUS has 5 Mermaid diagrams (found ${esCase.mermaidContainers})`);
   assert(esCase.mermaidSvgs === 5 || esCase.mermaidSvgs === 0, `Mermaid SVGs rendered cleanly (${esCase.mermaidSvgs}/${esCase.mermaidContainers})`);
