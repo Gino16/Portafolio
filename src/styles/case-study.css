@@ -466,11 +466,15 @@
   display: grid;
   place-items: center;
 }
-.mermaid-modal-canvas svg {
+.mermaid-modal-canvas svg,
+.mermaid-modal-canvas img {
   display: block;
   max-width: none;
   max-height: none;
   height: auto;
+}
+.mermaid-modal-canvas img {
+  border-radius: 0.5rem;
 }
 
 @media (max-width: 44rem) {
@@ -488,6 +492,40 @@
   .mermaid-modal-btn {
     transition: none;
   }
+}
+
+/* Live Grafana / platform screenshots */
+.case-screenshot {
+  margin: 1.65rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+.case-screenshot:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+.case-screenshot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: zoom-in;
+}
+.case-screenshot img:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.case-screenshot figcaption {
+  padding: 0.85rem 1.15rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 /* Styled Grafana screenshot placeholder slots */

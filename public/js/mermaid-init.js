@@ -12,7 +12,7 @@ const modalState = {
   viewport: null,
   canvas: null,
   zoomLabel: null,
-  svg: null,
+  media: null,
   baseWidth: 0,
   scale: 1,
   panX: 0,
@@ -138,8 +138,8 @@ function clampScale(next) {
 
 function applyModalTransform() {
   if (!modalState.canvas || !modalState.zoomLabel) return;
-  if (modalState.svg && modalState.baseWidth > 0) {
-    modalState.svg.style.width = `${Math.round(modalState.baseWidth * modalState.scale)}px`;
+  if (modalState.media && modalState.baseWidth > 0) {
+    modalState.media.style.width = `${Math.round(modalState.baseWidth * modalState.scale)}px`;
   }
   modalState.canvas.style.transform = `translate(${modalState.panX}px, ${modalState.panY}px)`;
   modalState.zoomLabel.textContent = `${Math.round(modalState.scale * 100)}%`;
@@ -326,8 +326,28 @@ function ensureModal() {
   return modal;
 }
 
-function openModal(svgElement, triggerEl) {
+function showInModal(mediaEl, aspectRatio, triggerEl) {
   const modal = ensureModal();
+  modalState.canvas.innerHTML = '';
+  modalState.canvas.appendChild(mediaEl);
+  modalState.media = mediaEl;
+  modalState.lastTrigger = triggerEl || null;
+  document.body.style.overflow = 'hidden';
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+
+  const vpRect = modalState.viewport.getBoundingClientRect();
+  const vpWidth = vpRect.width > 0 ? vpRect.width : window.innerWidth * 0.92;
+  const vpHeight = vpRect.height > 0 ? vpRect.height : window.innerHeight * 0.8;
+  const fitByWidth = vpWidth * 0.9;
+  const fitByHeight = vpHeight * 0.88 * aspectRatio;
+  modalState.baseWidth = Math.max(Math.min(fitByWidth, fitByHeight), Math.min(vpWidth * 0.88, 960));
+
+  resetModalView();
+  modal.querySelector('[data-mermaid-close]').focus({ preventScroll: true });
+}
+
+function openModal(svgElement, triggerEl) {
   const rect = svgElement.getBoundingClientRect();
   const viewBoxAttr = svgElement.getAttribute('viewBox');
   let aspectRatio = rect.height > 0 ? rect.width / rect.height : 1.6;
@@ -349,23 +369,40 @@ function openModal(svgElement, triggerEl) {
   cloned.removeAttribute('width');
   cloned.removeAttribute('height');
 
-  modalState.canvas.innerHTML = '';
-  modalState.canvas.appendChild(cloned);
-  modalState.svg = cloned;
-  modalState.lastTrigger = triggerEl || null;
-  document.body.style.overflow = 'hidden';
-  modal.classList.add('is-open');
-  modal.setAttribute('aria-hidden', 'false');
+  showInModal(cloned, aspectRatio, triggerEl);
+}
 
-  const vpRect = modalState.viewport.getBoundingClientRect();
-  const vpWidth = vpRect.width > 0 ? vpRect.width : window.innerWidth * 0.92;
-  const vpHeight = vpRect.height > 0 ? vpRect.height : window.innerHeight * 0.8;
-  const fitByWidth = vpWidth * 0.9;
-  const fitByHeight = vpHeight * 0.88 * aspectRatio;
-  modalState.baseWidth = Math.max(Math.min(fitByWidth, fitByHeight), Math.min(vpWidth * 0.88, 960));
+function openImageModal(imgElement, triggerEl) {
+  const rect = imgElement.getBoundingClientRect();
+  const natW = imgElement.naturalWidth || rect.width || 1600;
+  const natH = imgElement.naturalHeight || rect.height || 900;
+  const aspectRatio = natH > 0 ? natW / natH : 1.6;
 
-  resetModalView();
-  modal.querySelector('[data-mermaid-close]').focus({ preventScroll: true });
+  const fullImg = document.createElement('img');
+  fullImg.src = imgElement.currentSrc || imgElement.src;
+  fullImg.alt = imgElement.alt || '';
+  fullImg.draggable = false;
+
+  showInModal(fullImg, aspectRatio, triggerEl);
+}
+
+function bindScreenshotLightboxes() {
+  const labels = getUiLabels();
+  document.querySelectorAll('.case-screenshot img').forEach((img) => {
+    if (img.dataset.lightboxBound === 'true') return;
+    img.dataset.lightboxBound = 'true';
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', `${labels.expandAria}: ${img.alt || ''}`.trim());
+
+    img.addEventListener('click', () => openImageModal(img, img));
+    img.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openImageModal(img, img);
+      }
+    });
+  });
 }
 
 function loadMermaid() {
@@ -433,6 +470,7 @@ async function renderCurrentSources() {
 }
 
 function initMermaidPage() {
+  bindScreenshotLightboxes();
   const wrappers = Array.from(document.querySelectorAll('[data-mermaid-container]'));
   if (wrappers.length === 0) {
     currentSources = [];

@@ -282,39 +282,26 @@ flowchart LR
 - **Logs (Grafana Loki vía OTLP HTTP):** logs estructurados en JSON (`quarkus-logging-json`, desactivable en dev con `LOG_JSON=false`) con propagación de `X-Correlation-Id` en HTTP, REST Client, scheduler y Kafka. Grafana está provisionado con **enlace bidireccional Logs ↔ Tempo**: desde una línea de log saltas directo a su traza, y desde un span en Tempo abres los logs exactos de esa ejecución.
 - **Métricas y salud (Prometheus + SmallRye Health):** cada servicio expone `/q/metrics` (scrapeado por Prometheus) y probes `/q/health` para Kubernetes. Grafana carga automáticamente el dashboard **`NEXUS Platform Overview`**.
 
-### Capturas de la plataforma (espacios reservados)
+### Capturas reales de la plataforma
 
-<figure class="screenshot-slot">
-  <div class="screenshot-slot-inner">
-    <span class="screenshot-slot-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 5-6 4 4"/></svg>
-    </span>
-    <span class="screenshot-slot-label">Espacio reservado · Dashboard provisionado en Grafana</span>
-    <span class="screenshot-slot-path">public/assets/img/nexus/grafana-dashboard.png</span>
-  </div>
-  <figcaption>Captura del dashboard <strong>NEXUS Platform Overview</strong> en Grafana mostrando tasa de requests, latencia, estado de los 4 servicios y métricas de Prometheus.</figcaption>
+<figure class="case-screenshot">
+  <img src="/Portafolio/assets/img/nexus/dashboard-1.png" alt="Dashboard NEXUS Platform Overview en Grafana mostrando los 4 pods activos en kind, tasa de requests HTTP y latencia p50 y p95 por servicio" loading="lazy" decoding="async" />
+  <figcaption><strong>NEXUS Platform Overview (Grafana — parte superior):</strong> los 4 pods activos en <code>kind</code> (<code>catalog-service</code>, <code>inventory-service</code>, <code>order-service</code> y <code>payment-service</code> en <code>nexus-control-plane:30080..30083</code>), tasa de requests HTTP y latencia (<code>p50</code> y <code>p95</code>).</figcaption>
 </figure>
 
-<figure class="screenshot-slot">
-  <div class="screenshot-slot-inner">
-    <span class="screenshot-slot-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-    </span>
-    <span class="screenshot-slot-label">Espacio reservado · Traza distribuida en Grafana Tempo</span>
-    <span class="screenshot-slot-path">public/assets/img/nexus/tempo-trace.png</span>
-  </div>
-  <figcaption>Traza end-to-end en <strong>Grafana Tempo</strong> atravesando <code>order-service</code> → <code>catalog-service</code> → <code>inventory-service</code> → Kafka → <code>payment-service</code>.</figcaption>
+<figure class="case-screenshot">
+  <img src="/Portafolio/assets/img/nexus/dashboard-2.png" alt="Dashboard NEXUS Platform Overview en Grafana mostrando ratio de fallos HTTP, uso de CPU, memoria heap JVM, pool de conexiones DB y tasa de errores 4xx y 5xx" loading="lazy" decoding="async" />
+  <figcaption><strong>NEXUS Platform Overview (Grafana — paneles inferiores):</strong> ratio de fallos HTTP (<code>4xx</code>/<code>5xx</code>), uso de CPU por pod, memoria heap JVM, pool de conexiones a PostgreSQL (activas y disponibles) y desglose de errores (<code>400</code>, <code>403</code>, <code>404</code>, <code>409</code>).</figcaption>
 </figure>
 
-<figure class="screenshot-slot">
-  <div class="screenshot-slot-inner">
-    <span class="screenshot-slot-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-    </span>
-    <span class="screenshot-slot-label">Espacio reservado · Logs correlacionados en Grafana Loki</span>
-    <span class="screenshot-slot-path">public/assets/img/nexus/loki-logs.png</span>
-  </div>
-  <figcaption>Consulta en <strong>Grafana Loki</strong> mostrando logs estructurados JSON con <code>X-Correlation-Id</code> y enlace directo hacia su traza en Tempo.</figcaption>
+<figure class="case-screenshot">
+  <img src="/Portafolio/assets/img/nexus/tempo.png" alt="Traza distribuida en Grafana Tempo para order-service PUT /orders/{orderId} con respuesta 202 en 30.36ms y 9 spans hacia catalog-service y Redis" loading="lazy" decoding="async" />
+  <figcaption><strong>Traza distribuida en Grafana Tempo:</strong> ejecución de <code>order-service: PUT /orders/{orderId}</code> (<code>202 Accepted</code>, <code>30.36ms</code>, 9 spans) trazando las llamadas a <code>catalog-service</code> (<code>GET /products/{productId}</code>) y el acceso a Redis (<code>get</code> / <code>setex</code>) con botones directos <strong>LOG</strong> hacia Loki.</figcaption>
+</figure>
+
+<figure class="case-screenshot">
+  <img src="/Portafolio/assets/img/nexus/loki.png" alt="Logs estructurados en Grafana Loki filtrados por service_name=order-service mostrando el ciclo completo de la Saga de checkout y aislamiento 403 entre clientes" loading="lazy" decoding="async" />
+  <figcaption><strong>Logs correlacionados en Grafana Loki (<code>service_name="order-service"</code>):</strong> ciclo completo de la Saga (<code>PENDING</code> → snapshot de precios → reserva en inventario → <code>PaymentRequested</code> en Kafka → <code>APPROVED</code> → confirmación de reserva → <code>CONFIRMED</code> → <code>OrderConfirmed</code>), además de eventos de aislamiento entre clientes (<code>403</code>) y rechazo por <code>INSUFFICIENT_STOCK</code>.</figcaption>
 </figure>
 
 ---

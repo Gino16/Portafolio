@@ -356,7 +356,8 @@ try {
       langHref,
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       tocLinks: document.querySelectorAll('.case-toc a').length,
-      placeholders: document.querySelectorAll('.screenshot-slot').length
+      screenshots: document.querySelectorAll('.case-screenshot img').length,
+      screenshotsLoaded: Array.from(document.querySelectorAll('.case-screenshot img')).every(img => img.complete && img.naturalWidth > 0)
     };
   })()`);
 
@@ -368,7 +369,7 @@ try {
   assert(esCase.hasTechArticle, 'ES NEXUS JSON-LD uses TechArticle schema');
   assert(esCase.langHref.endsWith('/en/projects/nexus/'), `ES case study language switch points to EN article (${esCase.langHref})`);
   assert(esCase.tocLinks >= 6, `ES NEXUS TOC has section links (${esCase.tocLinks})`);
-  assert(esCase.placeholders === 3, `ES NEXUS has 3 Grafana screenshot placeholders (${esCase.placeholders})`);
+  assert(esCase.screenshots === 4 && esCase.screenshotsLoaded, `ES NEXUS embeds 4 loaded Grafana screenshots (${esCase.screenshots})`);
   assert(!esCase.overflowX, 'ES NEXUS desktop has zero horizontal overflow');
   await cdp.screenshot('es-dark-nexus.png');
 
