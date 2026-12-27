@@ -6,10 +6,7 @@ import { visit } from 'unist-util-visit';
  * El script cliente lee `el.textContent` y obtiene el diagrama intacto.
  */
 function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 /**

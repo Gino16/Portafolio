@@ -12,11 +12,7 @@ export const BASE_PATH = '/Portafolio';
 export const AUTHOR = {
   fullName: 'Gino Ascencio Gomez',
   displayName: 'Gino Ascencio',
-  alternateNames: [
-    'Gino Ascencio',
-    'Gino Ascencio Gomez',
-    'Gino Francisco Ascencio Gomez',
-  ],
+  alternateNames: ['Gino Ascencio', 'Gino Ascencio Gomez', 'Gino Francisco Ascencio Gomez'],
   jobTitle: {
     es: 'Backend Software Engineer',
     en: 'Backend Software Engineer',

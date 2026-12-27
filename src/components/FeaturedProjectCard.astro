@@ -1,25 +1,24 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getMessages, type Lang } from '../i18n';
 import { withBase } from '../utils/paths';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  lang: 'es' | 'en';
-  featuredBadge: string;
-  readCaseStudy: string;
-  viewRepo: string;
-  viewArchDocs: string;
+  lang: Lang;
 }
 
-const { project, lang, featuredBadge, readCaseStudy, viewRepo, viewArchDocs } = Astro.props;
+const { project, lang } = Astro.props;
 const { data } = project;
+const { home } = getMessages(lang);
 const articleHref = withBase(
   lang === 'es' ? `/proyectos/${data.slug}/` : `/en/projects/${data.slug}/`
 );
 ---
+
 <article class="featured-project">
   <div class="featured-project-header">
-    <span class="project-eyebrow">{featuredBadge}</span>
+    <span class="project-eyebrow">{home.featuredBadge}</span>
     <span class="project-reading-time">{data.readingTime}</span>
   </div>
   <h3>{data.title}</h3>
@@ -32,20 +31,20 @@ const articleHref = withBase(
       ))}
     </ul>
   )}
-  <ul class="stack-tags" aria-label={lang === 'es' ? 'Tecnologías clave' : 'Key technologies'}>
+  <ul class="stack-tags" aria-label={home.keyTechAria}>
     {data.stack.map((tech) => (
       <li>{tech}</li>
     ))}
   </ul>
   <div class="project-actions">
     <a class="button primary" href={articleHref}>
-      {readCaseStudy} <span aria-hidden="true">→</span>
+      {home.readCaseStudy} <span aria-hidden="true">→</span>
     </a>
     <a class="button secondary" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
-      {viewRepo} <span aria-hidden="true">↗</span>
+      {home.viewRepo} <span aria-hidden="true">↗</span>
     </a>
     <a class="button secondary" href={data.archDocsUrl} target="_blank" rel="noopener noreferrer">
-      {viewArchDocs} <span aria-hidden="true">↗</span>
+      {home.viewArchDocs} <span aria-hidden="true">↗</span>
     </a>
   </div>
 </article>

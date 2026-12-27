@@ -42,70 +42,67 @@ const ogImageUrl = absoluteUrl(AUTHOR.ogImage, Astro.site);
 const ogLocale = lang === 'es' ? 'es_PE' : 'en_US';
 const ogAltLocale = lang === 'es' ? 'en_US' : 'es_PE';
 ---
+
 <!doctype html>
 <html lang={lang}>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
-  <meta name="description" content={description}>
-  <meta name="author" content={AUTHOR.fullName}>
-  {keywords && keywords.length > 0 && (
-    <meta name="keywords" content={keywords.join(', ')}>
-  )}
-  <link rel="canonical" href={canonicalUrl}>
-  <link rel="alternate" hreflang="es" href={esUrl}>
-  <link rel="alternate" hreflang="en" href={enUrl}>
-  <link rel="alternate" hreflang="x-default" href={esUrl}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR.fullName} />
+    {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={esUrl} />
 
-  <meta property="og:site_name" content={`${AUTHOR.fullName} · Portafolio`}>
-  <meta property="og:type" content={ogType}>
-  <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  <meta property="og:url" content={canonicalUrl}>
-  <meta property="og:image" content={ogImageUrl}>
-  <meta property="og:locale" content={ogLocale}>
-  <meta property="og:locale:alternate" content={ogAltLocale}>
+    <meta property="og:site_name" content={`${AUTHOR.fullName} · Portafolio`} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogAltLocale} />
 
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={title}>
-  <meta name="twitter:description" content={description}>
-  <meta name="twitter:image" content={ogImageUrl}>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
-  {jsonLd && (
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  )}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-  <script is:inline>
-    (function () {
-      const applySavedTheme = (doc) => {
-        try {
-          const saved = localStorage.getItem('selected-theme');
-          if (saved === 'dark' || saved === 'light') {
-            doc.documentElement.dataset.theme = saved;
+    <script is:inline>
+      (function () {
+        const applySavedTheme = (doc) => {
+          try {
+            const saved = localStorage.getItem('selected-theme');
+            if (saved === 'dark' || saved === 'light') {
+              doc.documentElement.dataset.theme = saved;
+            }
+          } catch {
+            // Ignorar si el almacenamiento no está disponible.
           }
-        } catch {
-          // Ignorar si el almacenamiento no está disponible.
+        };
+        applySavedTheme(document);
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            applySavedTheme(event.newDocument);
+          });
         }
-      };
-      applySavedTheme(document);
-      if (!window.__themeSwapBound) {
-        window.__themeSwapBound = true;
-        document.addEventListener('astro:before-swap', (event) => {
-          applySavedTheme(event.newDocument);
-        });
-      }
-    })();
-  </script>
+      })();
+    </script>
 
-  <ClientRouter />
-  <script src={withBase('/js/main.js')} defer></script>
-</head>
-<body id="top">
-  <Header lang={lang} isHome={isHome} esPath={esPath} enPath={enPath} activeNav={activeNav} />
-  <main id="main">
-    <slot />
-  </main>
-  <Footer lang={lang} topHref={isHome ? '#home' : '#top'} />
-</body>
+    <ClientRouter />
+    <script src={withBase('/js/main.js')} defer></script>
+  </head>
+  <body id="top">
+    <Header lang={lang} isHome={isHome} esPath={esPath} enPath={enPath} activeNav={activeNav} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} topHref={isHome ? '#home' : '#top'} />
+  </body>
 </html>

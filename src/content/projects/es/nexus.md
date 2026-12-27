@@ -1,46 +1,46 @@
 ---
-title: "NEXUS — Cloud-Native Commerce Platform"
-subtitle: "Arquitectura de microservicios en Java 21, Quarkus 3.40, Kafka, Keycloak, OpenTelemetry y Kubernetes"
-summary: "Plataforma de comercio cloud-native y API-first con 4 microservicios en monorepo Maven, arquitectura hexagonal estricta, Saga de checkout con Transactional Outbox, seguridad OAuth2/OIDC stateless, observabilidad completa (Tempo, Loki, Prometheus y Grafana) y despliegue reproducible con Helm y kind."
+title: 'NEXUS — Cloud-Native Commerce Platform'
+subtitle: 'Arquitectura de microservicios en Java 21, Quarkus 3.40, Kafka, Keycloak, OpenTelemetry y Kubernetes'
+summary: 'Plataforma de comercio cloud-native y API-first con 4 microservicios en monorepo Maven, arquitectura hexagonal estricta, Saga de checkout con Transactional Outbox, seguridad OAuth2/OIDC stateless, observabilidad completa (Tempo, Loki, Prometheus y Grafana) y despliegue reproducible con Helm y kind.'
 lang: es
 slug: nexus
 translationSlug: nexus
 publishedAt: 2026-12-27
-readingTime: "12 min de lectura"
+readingTime: '12 min de lectura'
 featured: true
-repoUrl: "https://github.com/Gino16/nexus-platform"
-archDocsUrl: "https://github.com/Gino16/nexus-platform/tree/main/documentation/architecture"
+repoUrl: 'https://github.com/Gino16/nexus-platform'
+archDocsUrl: 'https://github.com/Gino16/nexus-platform/tree/main/documentation/architecture'
 stack:
-  - "Java 21"
-  - "Quarkus 3.40"
-  - "Hexagonal Architecture"
-  - "Apache Kafka (KRaft)"
-  - "PostgreSQL + Flyway"
-  - "Redis"
-  - "Keycloak (OAuth2/OIDC)"
-  - "OpenTelemetry"
-  - "Grafana Stack"
-  - "Helm / Kubernetes"
-  - "GitHub Actions"
+  - 'Java 21'
+  - 'Quarkus 3.40'
+  - 'Hexagonal Architecture'
+  - 'Apache Kafka (KRaft)'
+  - 'PostgreSQL + Flyway'
+  - 'Redis'
+  - 'Keycloak (OAuth2/OIDC)'
+  - 'OpenTelemetry'
+  - 'Grafana Stack'
+  - 'Helm / Kubernetes'
+  - 'GitHub Actions'
 highlights:
-  - "Saga de checkout + Transactional Outbox con retry topics y DLQ"
-  - "Reservas de stock atómicas e idempotentes con PESSIMISTIC_WRITE"
-  - "Validación JWT stateless vía JWKS y llamadas M2M (client_credentials)"
-  - "3 pilares de observabilidad con enlace bidireccional Logs ↔ Trazas"
-seoDescription: "Caso de estudio técnico de NEXUS por Gino Ascencio Gomez: arquitectura hexagonal, microservicios Java 21 + Quarkus, Saga, Transactional Outbox, Kafka, Keycloak, OpenTelemetry, Helm y GitHub Actions."
+  - 'Saga de checkout + Transactional Outbox con retry topics y DLQ'
+  - 'Reservas de stock atómicas e idempotentes con PESSIMISTIC_WRITE'
+  - 'Validación JWT stateless vía JWKS y llamadas M2M (client_credentials)'
+  - '3 pilares de observabilidad con enlace bidireccional Logs ↔ Trazas'
+seoDescription: 'Caso de estudio técnico de NEXUS por Gino Ascencio Gomez: arquitectura hexagonal, microservicios Java 21 + Quarkus, Saga, Transactional Outbox, Kafka, Keycloak, OpenTelemetry, Helm y GitHub Actions.'
 keywords:
-  - "Gino Ascencio Gomez"
-  - "NEXUS"
-  - "Java 21"
-  - "Quarkus"
-  - "Hexagonal Architecture"
-  - "Saga Pattern"
-  - "Transactional Outbox"
-  - "Apache Kafka"
-  - "Keycloak OAuth2 OIDC"
-  - "OpenTelemetry"
-  - "Grafana Tempo Loki Prometheus"
-  - "Helm Kubernetes"
+  - 'Gino Ascencio Gomez'
+  - 'NEXUS'
+  - 'Java 21'
+  - 'Quarkus'
+  - 'Hexagonal Architecture'
+  - 'Saga Pattern'
+  - 'Transactional Outbox'
+  - 'Apache Kafka'
+  - 'Keycloak OAuth2 OIDC'
+  - 'OpenTelemetry'
+  - 'Grafana Tempo Loki Prometheus'
+  - 'Helm Kubernetes'
 ---
 
 > **Nota de alcance:** NEXUS es un proyecto de portafolio e ingeniería diseñado para demostrar patrones reales de sistemas distribuidos cloud-native. Los pagos se **simulan** en `PEN` y no se procesan transacciones financieras reales.
@@ -55,12 +55,12 @@ Cuando un equipo construye una plataforma de comercio basada en microservicios, 
 
 Según **[ADR-001 (Monorepo)](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-001-Monorepo.md)**, los cuatro servicios conviven en un monorepo Maven multi-módulo con wrapper compartido (`mvnw` / `mvnw.cmd`). Para un equipo pequeño o un proyecto de plataforma en evolución, esto simplifica enormemente la alineación de versiones de Java 21 / Quarkus 3.40, el refactoring transversal y la ejecución unificada de CI/CD.
 
-| Servicio | Puerto HTTP | Base de datos (Puerto) | Responsabilidad principal |
-| --- | --- | --- | --- |
-| `catalog-service` | `8080` | `nexus_catalog` (`5432`) | CRUD de catálogo de productos, filtros, paginación y caché *cache-aside* en Redis |
-| `inventory-service` | `8081` | `nexus_inventory` (`5433`) | Registro y ajuste de stock, reservas atómicas e idempotentes por `orderId` |
-| `order-service` | `8082` | `nexus_order` (`5434`) | Envío y consulta de órdenes, orquestación de la Saga de checkout, Outbox y consumidor de notificaciones |
-| `payment-service` | `8083` | `nexus_payment` (`5435`) | Worker Kafka para autorización simulada de pagos (`APPROVED` / `DECLINED`) en `PEN` |
+| Servicio            | Puerto HTTP | Base de datos (Puerto)     | Responsabilidad principal                                                                               |
+| ------------------- | ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `catalog-service`   | `8080`      | `nexus_catalog` (`5432`)   | CRUD de catálogo de productos, filtros, paginación y caché _cache-aside_ en Redis                       |
+| `inventory-service` | `8081`      | `nexus_inventory` (`5433`) | Registro y ajuste de stock, reservas atómicas e idempotentes por `orderId`                              |
+| `order-service`     | `8082`      | `nexus_order` (`5434`)     | Envío y consulta de órdenes, orquestación de la Saga de checkout, Outbox y consumidor de notificaciones |
+| `payment-service`   | `8083`      | `nexus_payment` (`5435`)   | Worker Kafka para autorización simulada de pagos (`APPROVED` / `DECLINED`) en `PEN`                     |
 
 ### Diagrama C4 Nivel 2 (Contenedores)
 
@@ -148,7 +148,7 @@ En una arquitectura en capas tradicional es muy fácil que anotaciones de JPA, c
 
 En lugar de escribir controladores primero y generar la documentación al final, las especificaciones **OpenAPI 3** (`src/main/openapi/*.yaml`) actúan como fuente de verdad: durante el build de Maven generan automáticamente las interfaces JAX-RS y DTOs. Para el canal asíncrono, los eventos de pago en Kafka se documentan con **AsyncAPI 3** (`documentation/architecture/integrations/payment-events.yaml`).
 
-Esto reduce drásticamente el *contract drift* entre servicios y permite validar cambios incompatibles en CI antes de fusionar.
+Esto reduce drásticamente el _contract drift_ entre servicios y permite validar cambios incompatibles en CI antes de fusionar.
 
 ### Database-per-Service (PostgreSQL + Flyway) — ADR-003
 
@@ -156,9 +156,9 @@ Cada microservicio es dueño exclusivo de su base de datos PostgreSQL y sus migr
 
 > **¿Por qué asumir ese costo?** Compartir base de datos acopla despliegues y difumina la propiedad del dato. Separar bases obliga a resolver la consistencia entre servicios con contratos explícitos (HTTP y eventos), que es precisamente lo que necesita una arquitectura escalable.
 
-### Caché *cache-aside* fail-safe en Redis (`catalog-service`)
+### Caché _cache-aside_ fail-safe en Redis (`catalog-service`)
 
-Como el catálogo recibe lecturas frecuentes durante navegación y *checkout*, `catalog-service` implementa el adaptador `CachedProductRepository` envolviendo a `PostgresProductRepository` directamente en el puerto de persistencia:
+Como el catálogo recibe lecturas frecuentes durante navegación y _checkout_, `catalog-service` implementa el adaptador `CachedProductRepository` envolviendo a `PostgresProductRepository` directamente en el puerto de persistencia:
 
 - Lee primero desde **Redis** y guarda con TTL configurable (`CATALOG_CACHE_TTL`).
 - **Invalida** la entrada ante actualizaciones para evitar datos obsoletos.
@@ -168,7 +168,7 @@ Como el catálogo recibe lecturas frecuentes durante navegación y *checkout*, `
 
 ## 3. Consistencia distribuida y resiliencia
 
-Al no usar *Two-Phase Commit (2PC)* entre 4 bases de datos independientes, la consistencia del checkout se diseñó combinando tres patrones complementarios: **Saga orquestada** ([ADR-006](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-006-Saga-pattern.md)), **Transactional Outbox** ([ADR-007](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-007-Transactional-outboox.md)) y **mensajería orientada a eventos** ([ADR-004](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-004-Event-driven-architecture.md)).
+Al no usar _Two-Phase Commit (2PC)_ entre 4 bases de datos independientes, la consistencia del checkout se diseñó combinando tres patrones complementarios: **Saga orquestada** ([ADR-006](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-006-Saga-pattern.md)), **Transactional Outbox** ([ADR-007](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-007-Transactional-outboox.md)) y **mensajería orientada a eventos** ([ADR-004](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-004-Event-driven-architecture.md)).
 
 ### Flujo de la Saga de Checkout (`order-flow.md`)
 
@@ -214,9 +214,9 @@ sequenceDiagram
 ### Decisiones clave de resiliencia
 
 1. **Snapshot de precios y `202 Accepted`:** `order-service` consulta los precios vigentes en `catalog-service` vía HTTP y devuelve inmediatamente `202 Accepted` para no bloquear al cliente mientras se completa el pago asíncrono.
-2. **Reservas atómicas e idempotentes (`PESSIMISTIC_WRITE`):** en `inventory-service`, el stock se reserva dentro de una transacción con bloqueo pesimista (`PESSIMISTIC_WRITE`) evitando condiciones de carrera (*overselling*) cuando dos órdenes compiten por las últimas unidades. Cada reserva es idempotente por `orderId`: un reintento de red no descuenta el stock dos veces.
-3. **Transactional Outbox:** en lugar de escribir en PostgreSQL y publicar a Kafka en dos pasos desconectados (el clásico *dual-write problem*), `order-service` guarda el cambio de estado y el evento (`PaymentRequested`, `OrderConfirmed` o `OrderRejected`) en la **misma transacción local**. Si Kafka está caído temporalmente, los registros pendientes se reintentan en cuanto el broker se recupera.
-4. **Kafka en modo KRaft + Retry Topics + DLQ:** la comunicación asíncrona usa Apache Kafka en modo KRaft (sin ZooKeeper). Los fallos transitorios pasan por *retry topics* y los mensajes venenosos terminan en una **Dead Letter Queue (DLQ)** para inspección sin frenar la partición.
+2. **Reservas atómicas e idempotentes (`PESSIMISTIC_WRITE`):** en `inventory-service`, el stock se reserva dentro de una transacción con bloqueo pesimista (`PESSIMISTIC_WRITE`) evitando condiciones de carrera (_overselling_) cuando dos órdenes compiten por las últimas unidades. Cada reserva es idempotente por `orderId`: un reintento de red no descuenta el stock dos veces.
+3. **Transactional Outbox:** en lugar de escribir en PostgreSQL y publicar a Kafka en dos pasos desconectados (el clásico _dual-write problem_), `order-service` guarda el cambio de estado y el evento (`PaymentRequested`, `OrderConfirmed` o `OrderRejected`) en la **misma transacción local**. Si Kafka está caído temporalmente, los registros pendientes se reintentan en cuanto el broker se recupera.
+4. **Kafka en modo KRaft + Retry Topics + DLQ:** la comunicación asíncrona usa Apache Kafka en modo KRaft (sin ZooKeeper). Los fallos transitorios pasan por _retry topics_ y los mensajes venenosos terminan en una **Dead Letter Queue (DLQ)** para inspección sin frenar la partición.
 5. **Resiliencia HTTP externalizada:** las llamadas síncronas desde `order-service` hacia `catalog-service` e `inventory-service` utilizan **Quarkus REST Client** con políticas de **Resilience4j** (Retry y Circuit Breaker) configuradas externamente en `application.yml`, lo que permite ajustar umbrales sin recompilar.
 
 ---
@@ -227,11 +227,11 @@ En lugar de implementar autenticación propia o duplicar lógica de tokens en ca
 
 ### Modelo de roles y comunicación M2M
 
-| Actor / Cliente | Rol | Alcance permitido |
-| --- | --- | --- |
-| `admin` | `ADMIN` | Administrar catálogo y stock, inspeccionar reservas y consultar todas las órdenes |
-| `customer1` / `customer2` | `CUSTOMER` | Navegar productos activos, enviar órdenes y leer **solo sus propias órdenes** |
-| `nexus-order-service` (cliente confidencial) | `ORDER_SERVICE` | Llamadas máquina-a-máquina (`client_credentials`) hacia `inventory-service` |
+| Actor / Cliente                              | Rol             | Alcance permitido                                                                 |
+| -------------------------------------------- | --------------- | --------------------------------------------------------------------------------- |
+| `admin`                                      | `ADMIN`         | Administrar catálogo y stock, inspeccionar reservas y consultar todas las órdenes |
+| `customer1` / `customer2`                    | `CUSTOMER`      | Navegar productos activos, enviar órdenes y leer **solo sus propias órdenes**     |
+| `nexus-order-service` (cliente confidencial) | `ORDER_SERVICE` | Llamadas máquina-a-máquina (`client_credentials`) hacia `inventory-service`       |
 
 ```mermaid
 sequenceDiagram
@@ -355,6 +355,6 @@ kubectl get pods -n nexus
 
 ## Lecciones aprendidas
 
-- **La arquitectura hexagonal paga dividendos cuando crecen las integraciones:** agregar Redis *cache-aside* en `catalog-service` no requirió tocar una sola línea de lógica de dominio gracias al adaptador `CachedProductRepository`.
+- **La arquitectura hexagonal paga dividendos cuando crecen las integraciones:** agregar Redis _cache-aside_ en `catalog-service` no requirió tocar una sola línea de lógica de dominio gracias al adaptador `CachedProductRepository`.
 - **La observabilidad no es un extra final:** propagar `X-Correlation-Id` y OTLP desde temprano reduce minutos de diagnóstico a segundos al investigar fallos en la Saga.
 - **Un entorno local híbrido (Compose + `kind` + Helm) acerca el desarrollo a producción** sin depender de una nube paga ni de `port-forward` frágiles.

@@ -21,7 +21,9 @@
   padding: 0.3rem 0.65rem;
   margin-left: -0.65rem;
   border-radius: 0.5rem;
-  transition: background-color 0.25s var(--ease-out), transform 0.3s var(--ease-spring);
+  transition:
+    background-color 0.25s var(--ease-out),
+    transform 0.3s var(--ease-spring);
 }
 .case-back:hover {
   background: var(--accent-soft);
@@ -128,7 +130,9 @@
   padding: 0.22rem 0.45rem;
   margin-inline: -0.45rem;
   border-radius: 0.4rem;
-  transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+  transition:
+    color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
 }
 .case-toc a:hover {
   color: var(--accent);
@@ -226,7 +230,8 @@
 }
 
 .prose code {
-  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
   padding: 0.14rem 0.38rem;
   border-radius: 0.35rem;
@@ -295,7 +300,9 @@
   background: var(--surface);
   overflow-x: auto;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  transition:
+    border-color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
 }
 .mermaid-wrapper:hover {
   border-color: var(--accent);
@@ -303,7 +310,7 @@
 .mermaid-wrapper pre.mermaid {
   margin: 0;
   background: transparent;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   line-height: 1.5;
   color: var(--muted);
@@ -339,7 +346,11 @@
   font-size: 0.78rem;
   font-weight: 650;
   line-height: 1.2;
-  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  transition:
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
 }
 .mermaid-expand-btn:hover {
   border-color: var(--accent);
@@ -367,7 +378,9 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s var(--ease-out), visibility 0.22s;
+  transition:
+    opacity 0.22s var(--ease-out),
+    visibility 0.22s;
 }
 .mermaid-modal.is-open {
   opacity: 1;
@@ -417,14 +430,17 @@
   color: var(--ink);
   font-size: 0.88rem;
   font-weight: 700;
-  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+  transition:
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
 }
 .mermaid-modal-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--accent-soft);
 }
-.mermaid-modal-btn[data-mermaid-zoom="reset"] {
+.mermaid-modal-btn[data-mermaid-zoom='reset'] {
   min-width: 3.7rem;
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
@@ -503,7 +519,7 @@
   color: var(--ink);
 }
 .screenshot-slot-path {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
   color: var(--muted);
   word-break: break-all;

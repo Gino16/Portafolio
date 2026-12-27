@@ -1,8 +1,9 @@
 ---
+import { getMessages, type Lang } from '../i18n';
 import { withBase } from '../utils/paths';
 
 interface Props {
-  lang: 'es' | 'en';
+  lang: Lang;
   isHome: boolean;
   esPath: string;
   enPath: string;
@@ -11,84 +12,93 @@ interface Props {
 
 const { lang, isHome, esPath, enPath, activeNav } = Astro.props;
 const homeBase = lang === 'es' ? '/' : '/en/';
-
-const labels = lang === 'es'
-  ? {
-      skip: 'Saltar al contenido',
-      menu: 'Menú',
-      navAria: 'Navegación principal',
-      experience: 'Experiencia',
-      projects: 'Proyectos',
-      skills: 'Tecnologías',
-      contact: 'Contacto',
-      switchLabel: 'EN',
-      switchAria: 'English',
-      switchLang: 'en',
-      darkLabel: 'Cambiar a modo oscuro',
-      lightLabel: 'Cambiar a modo claro',
-    }
-  : {
-      skip: 'Skip to content',
-      menu: 'Menu',
-      navAria: 'Main navigation',
-      experience: 'Experience',
-      projects: 'Projects',
-      skills: 'Technologies',
-      contact: 'Contact',
-      switchLabel: 'ES',
-      switchAria: 'Español',
-      switchLang: 'es',
-      darkLabel: 'Switch to dark mode',
-      lightLabel: 'Switch to light mode',
-    };
+const { nav } = getMessages(lang);
 
 const sectionHref = (hash: string) => (isHome ? hash : withBase(`${homeBase}${hash}`));
 const brandHref = isHome ? '#home' : withBase(homeBase);
 const switchHref = withBase(lang === 'es' ? enPath : esPath);
 ---
-<a class="skip-link" href="#main">{labels.skip}</a>
+
+<a class="skip-link" href="#main">
+  {nav.skip}
+</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={brandHref}><span class="monogram" aria-hidden="true">GA</span> Gino Ascencio</a>
-    <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>{labels.menu}</button>
-    <nav id="primary-nav" class="primary-nav" aria-label={labels.navAria}>
-      <a href={sectionHref('#services')}>{labels.experience}</a>
+    <a class="brand" href={brandHref}>
+      <span class="monogram" aria-hidden="true">
+        GA
+      </span>{' '}
+      Gino Ascencio
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-controls="primary-nav"
+      aria-expanded="false"
+      hidden
+    >
+      {nav.menu}
+    </button>
+    <nav id="primary-nav" class="primary-nav" aria-label={nav.aria}>
+      <a href={sectionHref('#services')}>{nav.experience}</a>
       <a
         href={sectionHref('#projects')}
         class={activeNav === 'projects' ? 'is-active' : undefined}
         aria-current={activeNav === 'projects' ? 'page' : undefined}
-      >{labels.projects}</a>
-      <a href={sectionHref('#skills')}>{labels.skills}</a>
-      <a href={sectionHref('#contact')}>{labels.contact}</a>
+      >
+        {nav.projects}
+      </a>
+      <a href={sectionHref('#skills')}>{nav.skills}</a>
+      <a href={sectionHref('#contact')}>{nav.contact}</a>
     </nav>
     <a
       class="language-switch"
       href={switchHref}
-      hreflang={labels.switchLang}
-      lang={labels.switchLang}
-      aria-label={labels.switchAria}
+      hreflang={nav.switchLang}
+      lang={nav.switchLang}
+      aria-label={nav.switchAria}
       data-preserve-hash={isHome ? 'true' : 'false'}
-    >{labels.switchLabel}</a>
+    >
+      {nav.switchLabel}
+    </a>
     <button
       class="theme-toggle"
       type="button"
       role="switch"
       aria-checked="false"
-      aria-label={labels.darkLabel}
-      data-label-dark={labels.darkLabel}
-      data-label-light={labels.lightLabel}
+      aria-label={nav.darkLabel}
+      data-label-dark={nav.darkLabel}
+      data-label-light={nav.lightLabel}
       hidden
     >
       <span class="theme-track" aria-hidden="true">
         <span class="theme-icon theme-icon-sun">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
         </span>
         <span class="theme-icon theme-icon-moon">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          <svg
+            viewBox="0 0 24 24"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
         </span>
         <span class="theme-thumb"></span>

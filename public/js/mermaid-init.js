@@ -26,26 +26,23 @@ const modalState = {
 };
 
 function getUiLabels() {
-  const isEn = document.documentElement.lang === 'en';
-  return isEn
-    ? {
-        expand: 'Expand',
-        expandAria: 'Open diagram in fullscreen',
-        zoomOut: 'Zoom out',
-        zoomIn: 'Zoom in',
-        reset: 'Reset zoom',
-        close: 'Close',
-        hint: 'Drag to pan · Scroll to zoom · Esc to close',
-      }
-    : {
-        expand: 'Ampliar',
-        expandAria: 'Abrir diagrama en pantalla completa',
-        zoomOut: 'Alejar',
-        zoomIn: 'Acercar',
-        reset: 'Restablecer zoom',
-        close: 'Cerrar',
-        hint: 'Arrastra para mover · Rueda para zoom · Esc para cerrar',
-      };
+  const host = document.querySelector('[data-mermaid-i18n]');
+  if (host && host.dataset.mermaidI18n) {
+    try {
+      return JSON.parse(host.dataset.mermaidI18n);
+    } catch {
+      // Fall back to default labels if JSON parsing fails.
+    }
+  }
+  return {
+    expand: 'Expand',
+    expandAria: 'Open diagram in fullscreen',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    reset: 'Reset zoom',
+    close: 'Close',
+    hint: 'Drag to pan · Scroll to zoom · Esc to close',
+  };
 }
 
 function isDarkMode() {
@@ -166,8 +163,19 @@ function closeModal() {
 function ensureModal() {
   const labels = getUiLabels();
   if (modalState.el && document.body.contains(modalState.el)) {
+    modalState.el.setAttribute('aria-label', labels.expandAria);
     const hint = modalState.el.querySelector('.mermaid-modal-hint');
     if (hint) hint.textContent = labels.hint;
+    modalState.el
+      .querySelector('[data-mermaid-zoom="out"]')
+      ?.setAttribute('aria-label', labels.zoomOut);
+    modalState.el
+      .querySelector('[data-mermaid-zoom="reset"]')
+      ?.setAttribute('aria-label', labels.reset);
+    modalState.el
+      .querySelector('[data-mermaid-zoom="in"]')
+      ?.setAttribute('aria-label', labels.zoomIn);
+    modalState.el.querySelector('[data-mermaid-close]')?.setAttribute('aria-label', labels.close);
     return modalState.el;
   }
 
@@ -267,7 +275,10 @@ function openModal(svgElement, triggerEl) {
   const viewBoxAttr = svgElement.getAttribute('viewBox');
   let aspectRatio = rect.height > 0 ? rect.width / rect.height : 1.6;
   if (viewBoxAttr) {
-    const parts = viewBoxAttr.trim().split(/[\s,]+/).map(Number);
+    const parts = viewBoxAttr
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
     if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
       aspectRatio = parts[2] / parts[3];
     }

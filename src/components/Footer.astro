@@ -1,13 +1,18 @@
 ---
+import { getMessages, type Lang } from '../i18n';
+
 interface Props {
-  lang: 'es' | 'en';
+  lang: Lang;
   topHref?: string;
 }
 
 const { lang, topHref = '#home' } = Astro.props;
-const backToTop = lang === 'es' ? 'Volver arriba' : 'Back to top';
+const { footer } = getMessages(lang);
 ---
+
 <footer class="container site-footer">
   <p>Gino Ascencio · Backend Software Engineer</p>
-  <a class="text-link" href={topHref}>{backToTop} <span aria-hidden="true">↑</span></a>
+  <a class="text-link" href={topHref}>
+    {footer.backToTop} <span aria-hidden="true">↑</span>
+  </a>
 </footer>

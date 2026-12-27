@@ -1,0 +1,139 @@
+{
+  "nav": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "aria": "Main navigation",
+    "experience": "Experience",
+    "projects": "Projects",
+    "skills": "Technologies",
+    "contact": "Contact",
+    "switchLabel": "ES",
+    "switchAria": "Español",
+    "switchLang": "es",
+    "darkLabel": "Switch to dark mode",
+    "lightLabel": "Switch to light mode"
+  },
+  "footer": {
+    "backToTop": "Back to top"
+  },
+  "home": {
+    "seoTitle": "Gino Ascencio Gomez · Backend Software Engineer",
+    "seoDescription": "Portfolio of Gino Ascencio Gomez, Backend Software Engineer based in Lima, Peru. Java 21, Spring Boot, Quarkus, Kafka, Kubernetes, Helm, Keycloak, OpenTelemetry, and Azure.",
+    "eyebrow": "Currently at BCP · Lima, Peru",
+    "heroRole": "Backend Software Engineer",
+    "heroCopy": "I build backend services for financial systems with Java, Spring Boot, and Azure. At Nuevo Telecrédito, I coordinate technical delivery and help evolve the platform’s microservices.",
+    "ctaExperience": "View experience",
+    "ctaCv": "Download CV",
+    "cvHref": "/assets/pdf/CV-en.pdf",
+    "cvDownloadName": "CV-Gino-Ascencio-Gomez-EN.pdf",
+    "portraitAlt": "Portrait of Gino Ascencio Gomez",
+    "profileAria": "Professional profile",
+    "stats": [
+      { "strong": "4+ years", "span": "working on financial and enterprise systems" },
+      { "strong": "15 microservices", "span": "managed during the modernization of Bulk Payments" },
+      { "strong": "AZ-900 · AZ-204", "span": "Microsoft Azure certifications" }
+    ],
+    "experienceTitle": "Experience",
+    "experienceSubtitle": "From modernizing Bulk Payments to coordinating technical delivery at BCP.",
+    "jobs": [
+      {
+        "company": "BCP",
+        "period": "June 2025 – Present",
+        "role": "Java Backend Software Developer",
+        "project": "Digital Channels for Business and Corporate Clients · Nuevo Telecrédito",
+        "bullets": [
+          "I coordinate the delivery of business requirements and lead the team in implementing improvements.",
+          "I review and approve pull requests, review deployment plans, and participate in production releases.",
+          "I work with the architecture team to evolve components and help migrate microservices from Spring Boot to Quarkus."
+        ]
+      },
+      {
+        "company": "NTT DATA",
+        "period": "March 2022 – June 2025",
+        "role": "Mid-level Backend Developer",
+        "project": "Client BCP · Bulk Payments / Nuevo Telecrédito",
+        "bullets": [
+          "I helped migrate Bulk Payments from a monolith to microservices on Azure, from initial analysis through production rollout.",
+          "I implemented TXT file uploads for supplier payments, payroll, and CTS (a Peruvian employment benefit), including validation and batch generation.",
+          "I managed the development and delivery of 15 microservices and reviewed pull requests with a focus on quality and security."
+        ]
+      },
+      {
+        "company": "Bahía",
+        "period": "November 2021 – February 2022",
+        "role": "Programmer Analyst",
+        "project": "Client Albatria · Musa Exhibition",
+        "paragraph": "I contributed to a platform that connects artists with hosts. I built the API with Spring Boot and PostgreSQL, developed the frontend with Angular Universal, and installed components on Linux."
+      }
+    ],
+    "projectsTitle": "Projects",
+    "projectsSubtitle": "Technical case studies documenting architecture decisions, trade-offs, and cloud-native operations.",
+    "featuredBadge": "Featured case study",
+    "readCaseStudy": "Read case study",
+    "viewRepo": "Repository",
+    "viewArchDocs": "Architecture docs",
+    "keyTechAria": "Key technologies",
+    "techTitle": "Technologies",
+    "techCards": [
+      {
+        "title": "Backend",
+        "items": "Java 11 and 21, Spring Boot, Spring Cloud, Spring WebFlux, RxJava, Quarkus, REST APIs, and OpenAPI."
+      },
+      {
+        "title": "Architecture, data & security",
+        "items": "Microservices, Kafka, SQL Server, PostgreSQL, Redis, and Keycloak (OAuth2/OIDC)."
+      },
+      {
+        "title": "Cloud & delivery",
+        "items": "Azure, AKS, Azure Functions, Key Vault, API Management, Helm, GitHub Actions, Jenkins, Docker, and Git."
+      },
+      {
+        "title": "Quality & observability",
+        "items": "JUnit, Mockito, SonarQube, Fortify, OpenTelemetry, Dynatrace, Kibana, and Grafana."
+      }
+    ],
+    "education": [
+      {
+        "title": "Education",
+        "text": "Bachelor’s degree in Systems and Computer Engineering · Universidad Nacional del Santa (2017–2021)"
+      },
+      {
+        "title": "Certifications and languages",
+        "text": "Microsoft Azure AZ-900 and AZ-204 · English B1 (ICPNA)"
+      }
+    ],
+    "contactTitle": "Contact",
+    "contactLocation": "Lima, Peru",
+    "emailLabel": "Email",
+    "form": {
+      "sending": "Sending message…",
+      "sent": "Message sent.",
+      "failed": "The message could not be sent. Try again or use the email link.",
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "submit": "Send message"
+    }
+  },
+  "caseStudy": {
+    "back": "Back to projects",
+    "badge": "Technical case study",
+    "tocTitle": "Contents",
+    "stackAria": "Tech stack",
+    "repo": "View GitHub repository",
+    "arch": "Architecture docs",
+    "ctaTitle": "Want to inspect the code or ADRs?",
+    "ctaText": "The full Maven monorepo, OpenAPI/AsyncAPI contracts, Helm chart, and CI/CD workflow are publicly available on GitHub.",
+    "dateLocale": "en-US"
+  },
+  "mermaid": {
+    "expand": "Expand",
+    "expandAria": "Open diagram in fullscreen",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "reset": "Reset zoom",
+    "close": "Close",
+    "hint": "Drag to pan · Scroll to zoom · Esc to close"
+  }
+}

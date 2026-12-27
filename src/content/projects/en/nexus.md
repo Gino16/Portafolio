@@ -1,46 +1,46 @@
 ---
-title: "NEXUS — Cloud-Native Commerce Platform"
-subtitle: "Microservices architecture in Java 21, Quarkus 3.40, Kafka, Keycloak, OpenTelemetry, and Kubernetes"
-summary: "Cloud-native, API-first commerce platform with 4 microservices in a Maven monorepo, strict hexagonal architecture, checkout Saga with Transactional Outbox, stateless OAuth2/OIDC security, full observability (Tempo, Loki, Prometheus, and Grafana), and reproducible Helm + kind deployments."
+title: 'NEXUS — Cloud-Native Commerce Platform'
+subtitle: 'Microservices architecture in Java 21, Quarkus 3.40, Kafka, Keycloak, OpenTelemetry, and Kubernetes'
+summary: 'Cloud-native, API-first commerce platform with 4 microservices in a Maven monorepo, strict hexagonal architecture, checkout Saga with Transactional Outbox, stateless OAuth2/OIDC security, full observability (Tempo, Loki, Prometheus, and Grafana), and reproducible Helm + kind deployments.'
 lang: en
 slug: nexus
 translationSlug: nexus
 publishedAt: 2026-12-27
-readingTime: "12 min read"
+readingTime: '12 min read'
 featured: true
-repoUrl: "https://github.com/Gino16/nexus-platform"
-archDocsUrl: "https://github.com/Gino16/nexus-platform/tree/main/documentation/architecture"
+repoUrl: 'https://github.com/Gino16/nexus-platform'
+archDocsUrl: 'https://github.com/Gino16/nexus-platform/tree/main/documentation/architecture'
 stack:
-  - "Java 21"
-  - "Quarkus 3.40"
-  - "Hexagonal Architecture"
-  - "Apache Kafka (KRaft)"
-  - "PostgreSQL + Flyway"
-  - "Redis"
-  - "Keycloak (OAuth2/OIDC)"
-  - "OpenTelemetry"
-  - "Grafana Stack"
-  - "Helm / Kubernetes"
-  - "GitHub Actions"
+  - 'Java 21'
+  - 'Quarkus 3.40'
+  - 'Hexagonal Architecture'
+  - 'Apache Kafka (KRaft)'
+  - 'PostgreSQL + Flyway'
+  - 'Redis'
+  - 'Keycloak (OAuth2/OIDC)'
+  - 'OpenTelemetry'
+  - 'Grafana Stack'
+  - 'Helm / Kubernetes'
+  - 'GitHub Actions'
 highlights:
-  - "Checkout Saga + Transactional Outbox with retry topics and DLQ"
-  - "Atomic idempotent stock reservations using PESSIMISTIC_WRITE"
-  - "Stateless JWT validation via JWKS and M2M calls (client_credentials)"
-  - "Full 3-pillar observability with bidirectional Logs ↔ Traces links"
-seoDescription: "NEXUS technical case study by Gino Ascencio Gomez: hexagonal architecture, Java 21 + Quarkus microservices, Saga, Transactional Outbox, Kafka, Keycloak, OpenTelemetry, Helm, and GitHub Actions."
+  - 'Checkout Saga + Transactional Outbox with retry topics and DLQ'
+  - 'Atomic idempotent stock reservations using PESSIMISTIC_WRITE'
+  - 'Stateless JWT validation via JWKS and M2M calls (client_credentials)'
+  - 'Full 3-pillar observability with bidirectional Logs ↔ Traces links'
+seoDescription: 'NEXUS technical case study by Gino Ascencio Gomez: hexagonal architecture, Java 21 + Quarkus microservices, Saga, Transactional Outbox, Kafka, Keycloak, OpenTelemetry, Helm, and GitHub Actions.'
 keywords:
-  - "Gino Ascencio Gomez"
-  - "NEXUS"
-  - "Java 21"
-  - "Quarkus"
-  - "Hexagonal Architecture"
-  - "Saga Pattern"
-  - "Transactional Outbox"
-  - "Apache Kafka"
-  - "Keycloak OAuth2 OIDC"
-  - "OpenTelemetry"
-  - "Grafana Tempo Loki Prometheus"
-  - "Helm Kubernetes"
+  - 'Gino Ascencio Gomez'
+  - 'NEXUS'
+  - 'Java 21'
+  - 'Quarkus'
+  - 'Hexagonal Architecture'
+  - 'Saga Pattern'
+  - 'Transactional Outbox'
+  - 'Apache Kafka'
+  - 'Keycloak OAuth2 OIDC'
+  - 'OpenTelemetry'
+  - 'Grafana Tempo Loki Prometheus'
+  - 'Helm Kubernetes'
 ---
 
 > **Scope note:** NEXUS is an engineering portfolio project built to demonstrate real-world cloud-native distributed systems patterns. Payments are **simulated** in `PEN` and no real financial transactions are processed.
@@ -55,12 +55,12 @@ When building a microservices-based commerce platform, the hardest part is rarel
 
 Per **[ADR-001 (Monorepo)](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-001-Monorepo.md)**, all four services live in a multi-module Maven monorepo with a shared Maven Wrapper (`mvnw` / `mvnw.cmd`). For a focused team or an evolving platform, this keeps Java 21 / Quarkus 3.40 versions aligned, simplifies cross-service refactoring, and enables unified CI/CD.
 
-| Service | HTTP Port | Database (Port) | Core Responsibility |
-| --- | --- | --- | --- |
-| `catalog-service` | `8080` | `nexus_catalog` (`5432`) | Product catalog CRUD, filtering, pagination, and Redis cache-aside |
-| `inventory-service` | `8081` | `nexus_inventory` (`5433`) | Stock registration, adjustments, and atomic idempotent reservations by `orderId` |
-| `order-service` | `8082` | `nexus_order` (`5434`) | Order submission and listing, checkout Saga orchestration, Outbox, and notification consumer |
-| `payment-service` | `8083` | `nexus_payment` (`5435`) | Kafka worker for simulated payment authorizations (`APPROVED` / `DECLINED`) in `PEN` |
+| Service             | HTTP Port | Database (Port)            | Core Responsibility                                                                          |
+| ------------------- | --------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `catalog-service`   | `8080`    | `nexus_catalog` (`5432`)   | Product catalog CRUD, filtering, pagination, and Redis cache-aside                           |
+| `inventory-service` | `8081`    | `nexus_inventory` (`5433`) | Stock registration, adjustments, and atomic idempotent reservations by `orderId`             |
+| `order-service`     | `8082`    | `nexus_order` (`5434`)     | Order submission and listing, checkout Saga orchestration, Outbox, and notification consumer |
+| `payment-service`   | `8083`    | `nexus_payment` (`5435`)   | Kafka worker for simulated payment authorizations (`APPROVED` / `DECLINED`) in `PEN`         |
 
 ### C4 Level 2 Container Diagram
 
@@ -168,7 +168,7 @@ Because product catalog reads are hot during browsing and checkout, `catalog-ser
 
 ## 3. Distributed Consistency & Resilience
 
-Without *Two-Phase Commit (2PC)* across four independent databases, checkout consistency is achieved by combining three complementary patterns: an **orchestrated Saga** ([ADR-006](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-006-Saga-pattern.md)), a **Transactional Outbox** ([ADR-007](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-007-Transactional-outboox.md)), and **event-driven messaging** ([ADR-004](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-004-Event-driven-architecture.md)).
+Without _Two-Phase Commit (2PC)_ across four independent databases, checkout consistency is achieved by combining three complementary patterns: an **orchestrated Saga** ([ADR-006](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-006-Saga-pattern.md)), a **Transactional Outbox** ([ADR-007](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-007-Transactional-outboox.md)), and **event-driven messaging** ([ADR-004](https://github.com/Gino16/nexus-platform/blob/main/documentation/architecture/adr/ADR-004-Event-driven-architecture.md)).
 
 ### Checkout Saga Flow (`order-flow.md`)
 
@@ -215,7 +215,7 @@ sequenceDiagram
 
 1. **Price snapshotting & `202 Accepted`:** `order-service` reads current active prices from `catalog-service` over HTTP and responds immediately with `202 Accepted` so clients are not blocked while asynchronous payment completes.
 2. **Atomic idempotent reservations (`PESSIMISTIC_WRITE`):** `inventory-service` reserves stock inside a transaction using pessimistic locking (`PESSIMISTIC_WRITE`) to prevent overselling under concurrent orders. Every reservation is idempotent by `orderId`, so network retries never double-deduct stock.
-3. **Transactional Outbox:** instead of writing to PostgreSQL and publishing to Kafka in two separate steps (the classic *dual-write problem*), `order-service` stores both the state change and the outbox event (`PaymentRequested`, `OrderConfirmed`, or `OrderRejected`) in the **same local transaction**. Pending records are retried automatically after a broker outage.
+3. **Transactional Outbox:** instead of writing to PostgreSQL and publishing to Kafka in two separate steps (the classic _dual-write problem_), `order-service` stores both the state change and the outbox event (`PaymentRequested`, `OrderConfirmed`, or `OrderRejected`) in the **same local transaction**. Pending records are retried automatically after a broker outage.
 4. **Kafka (KRaft) + Retry Topics + DLQ:** asynchronous messaging runs on Apache Kafka in KRaft mode (no ZooKeeper). Transient errors route through retry topics, while unrecoverable messages land in a **Dead Letter Queue (DLQ)** for inspection without stalling the partition.
 5. **Externalized HTTP resilience:** synchronous calls from `order-service` to `catalog-service` and `inventory-service` use **Quarkus REST Client** paired with **Resilience4j** (Retry and Circuit Breaker) configured externally in `application.yml`, allowing threshold tuning without recompiling.
 
@@ -227,11 +227,11 @@ Rather than rolling custom authentication or duplicating token logic in every se
 
 ### Role Model & M2M Calls
 
-| Actor / Client | Role | Access Scope |
-| --- | --- | --- |
-| `admin` | `ADMIN` | Manage catalog and stock, inspect reservations, and view all orders |
-| `customer1` / `customer2` | `CUSTOMER` | Browse active products, submit orders, and view **only their own orders** |
-| `nexus-order-service` (confidential client) | `ORDER_SERVICE` | Machine-to-machine (`client_credentials`) calls to `inventory-service` |
+| Actor / Client                              | Role            | Access Scope                                                              |
+| ------------------------------------------- | --------------- | ------------------------------------------------------------------------- |
+| `admin`                                     | `ADMIN`         | Manage catalog and stock, inspect reservations, and view all orders       |
+| `customer1` / `customer2`                   | `CUSTOMER`      | Browse active products, submit orders, and view **only their own orders** |
+| `nexus-order-service` (confidential client) | `ORDER_SERVICE` | Machine-to-machine (`client_credentials`) calls to `inventory-service`    |
 
 ```mermaid
 sequenceDiagram

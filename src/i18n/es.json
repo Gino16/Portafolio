@@ -1,0 +1,139 @@
+{
+  "nav": {
+    "skip": "Saltar al contenido",
+    "menu": "Menú",
+    "aria": "Navegación principal",
+    "experience": "Experiencia",
+    "projects": "Proyectos",
+    "skills": "Tecnologías",
+    "contact": "Contacto",
+    "switchLabel": "EN",
+    "switchAria": "English",
+    "switchLang": "en",
+    "darkLabel": "Cambiar a modo oscuro",
+    "lightLabel": "Cambiar a modo claro"
+  },
+  "footer": {
+    "backToTop": "Volver arriba"
+  },
+  "home": {
+    "seoTitle": "Gino Ascencio Gomez · Backend Software Engineer",
+    "seoDescription": "Portafolio de Gino Ascencio Gomez, Backend Software Engineer en Lima, Perú. Java 21, Spring Boot, Quarkus, Kafka, Kubernetes, Helm, Keycloak, OpenTelemetry y Azure.",
+    "eyebrow": "Actualmente en BCP · Lima, Perú",
+    "heroRole": "Backend Software Engineer",
+    "heroCopy": "Desarrollo servicios backend para sistemas financieros con Java, Spring Boot y Azure. En Nuevo Telecrédito coordino entregas técnicas y participo en la evolución de sus microservicios.",
+    "ctaExperience": "Ver experiencia",
+    "ctaCv": "Descargar CV",
+    "cvHref": "/assets/pdf/CV.pdf",
+    "cvDownloadName": "CV-Gino-Ascencio-Gomez.pdf",
+    "portraitAlt": "Retrato de Gino Ascencio Gomez",
+    "profileAria": "Perfil profesional",
+    "stats": [
+      { "strong": "4+ años", "span": "en sistemas financieros y empresariales" },
+      { "strong": "15 microservicios", "span": "gestionados en la modernización de Pagos Masivos" },
+      { "strong": "AZ-900 · AZ-204", "span": "certificaciones de Microsoft Azure" }
+    ],
+    "experienceTitle": "Experiencia",
+    "experienceSubtitle": "De la modernización de Pagos Masivos a coordinar entregas técnicas en BCP.",
+    "jobs": [
+      {
+        "company": "BCP",
+        "period": "Junio 2025 – Actualidad",
+        "role": "Java Backend Software Developer",
+        "project": "Canales Digitales para Empresas y Corporaciones · Nuevo Telecrédito",
+        "bullets": [
+          "Coordino entregas técnicas de requerimientos de negocio y lidero la ejecución de mejoras con el equipo.",
+          "Reviso y apruebo pull requests, reviso planes de despliegue y participo en puestas en producción.",
+          "Colaboro con arquitectura en la evolución de componentes y participo en la migración de microservicios de Spring Boot a Quarkus."
+        ]
+      },
+      {
+        "company": "NTT DATA",
+        "period": "Marzo 2022 – Junio 2025",
+        "role": "Semi Senior Backend Developer",
+        "project": "Cliente BCP · Pagos Masivos / Nuevo Telecrédito",
+        "bullets": [
+          "Participé en la migración de Pagos Masivos del monolito a microservicios en Azure, desde el análisis hasta la puesta en producción.",
+          "Implementé la carga de archivos TXT para pagos a proveedores, haberes y CTS, con validación y generación de planillas.",
+          "Gestioné el desarrollo y la entrega de 15 microservicios y revisé pull requests con foco en calidad y seguridad."
+        ]
+      },
+      {
+        "company": "Bahía",
+        "period": "Noviembre 2021 – Febrero 2022",
+        "role": "Analista Programador",
+        "project": "Cliente Albatria · Musa Exhibition",
+        "paragraph": "Contribuí a una plataforma para conectar artistas y anfitriones. Desarrollé la API con Spring Boot y PostgreSQL y el frontend con Angular Universal, e instalé componentes en Linux."
+      }
+    ],
+    "projectsTitle": "Proyectos",
+    "projectsSubtitle": "Casos de estudio técnicos donde documento decisiones de arquitectura, trade-offs y operación cloud-native.",
+    "featuredBadge": "Caso de estudio destacado",
+    "readCaseStudy": "Leer caso de estudio",
+    "viewRepo": "Repositorio",
+    "viewArchDocs": "Arquitectura",
+    "keyTechAria": "Tecnologías clave",
+    "techTitle": "Tecnologías",
+    "techCards": [
+      {
+        "title": "Backend",
+        "items": "Java 11 y 21, Spring Boot, Spring Cloud, Spring WebFlux, RxJava, Quarkus, APIs REST y OpenAPI."
+      },
+      {
+        "title": "Arquitectura, datos y seguridad",
+        "items": "Microservicios, Kafka, SQL Server, PostgreSQL, Redis y Keycloak (OAuth2/OIDC)."
+      },
+      {
+        "title": "Cloud y entrega",
+        "items": "Azure, AKS, Azure Functions, Key Vault, API Management, Helm, GitHub Actions, Jenkins, Docker y Git."
+      },
+      {
+        "title": "Calidad y observabilidad",
+        "items": "JUnit, Mockito, SonarQube, Fortify, OpenTelemetry, Dynatrace, Kibana y Grafana."
+      }
+    ],
+    "education": [
+      {
+        "title": "Formación",
+        "text": "Bachiller en Ingeniería de Sistemas e Informática · Universidad Nacional del Santa (2017–2021)"
+      },
+      {
+        "title": "Certificaciones e idiomas",
+        "text": "Microsoft Azure AZ-900 y AZ-204 · Inglés B1 (ICPNA)"
+      }
+    ],
+    "contactTitle": "Contacto",
+    "contactLocation": "Lima, Perú",
+    "emailLabel": "Correo electrónico",
+    "form": {
+      "sending": "Enviando mensaje…",
+      "sent": "Mensaje enviado.",
+      "failed": "No se pudo enviar el mensaje. Puedes intentarlo de nuevo o usar el enlace de correo.",
+      "name": "Nombre",
+      "email": "Correo",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "submit": "Enviar mensaje"
+    }
+  },
+  "caseStudy": {
+    "back": "Volver a proyectos",
+    "badge": "Caso de estudio técnico",
+    "tocTitle": "Contenido",
+    "stackAria": "Stack tecnológico",
+    "repo": "Ver repositorio en GitHub",
+    "arch": "Documentación de arquitectura",
+    "ctaTitle": "¿Quieres revisar el código o los ADRs?",
+    "ctaText": "Todo el monorepo Maven, los contratos OpenAPI/AsyncAPI, el chart de Helm y el pipeline CI/CD están disponibles públicamente en GitHub.",
+    "dateLocale": "es-PE"
+  },
+  "mermaid": {
+    "expand": "Ampliar",
+    "expandAria": "Abrir diagrama en pantalla completa",
+    "zoomOut": "Alejar",
+    "zoomIn": "Acercar",
+    "reset": "Restablecer zoom",
+    "close": "Cerrar",
+    "hint": "Arrastra para mover · Rueda para zoom · Esc para cerrar"
+  }
+}

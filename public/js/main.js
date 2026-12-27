@@ -62,9 +62,10 @@ function smoothScrollTo(target, hash) {
   cancelSmoothScroll();
 
   const headerOffset = state.siteHeader ? state.siteHeader.offsetHeight + 16 : 80;
-  const rawTargetY = hash === '#home' || hash === '#top'
-    ? 0
-    : target.getBoundingClientRect().top + window.scrollY - headerOffset;
+  const rawTargetY =
+    hash === '#home' || hash === '#top'
+      ? 0
+      : target.getBoundingClientRect().top + window.scrollY - headerOffset;
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const targetY = Math.min(maxScroll, Math.max(0, rawTargetY));
 
@@ -128,7 +129,8 @@ function updateScrollUI() {
 
   if (!state.spySections.length) return;
 
-  const activationLine = scrollY + (state.siteHeader ? state.siteHeader.offsetHeight : 72) + window.innerHeight * 0.28;
+  const activationLine =
+    scrollY + (state.siteHeader ? state.siteHeader.offsetHeight : 72) + window.innerHeight * 0.28;
   let activeItem = null;
 
   if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
@@ -191,11 +193,15 @@ function loadEmailClient() {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js';
     script.addEventListener('load', () => resolve(window.emailjs), { once: true });
-    script.addEventListener('error', () => {
-      script.remove();
-      state.emailClient = null;
-      reject(new Error('Could not load EmailJS'));
-    }, { once: true });
+    script.addEventListener(
+      'error',
+      () => {
+        script.remove();
+        state.emailClient = null;
+        reject(new Error('Could not load EmailJS'));
+      },
+      { once: true }
+    );
     document.head.append(script);
   });
   return state.emailClient;
@@ -206,7 +212,8 @@ function restoreLanguageScroll(clear) {
   if (!pending) return;
 
   const newMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const targetY = pending.y <= 0 ? 0 : Math.min(newMaxScroll, Math.round(pending.ratio * newMaxScroll));
+  const targetY =
+    pending.y <= 0 ? 0 : Math.min(newMaxScroll, Math.round(pending.ratio * newMaxScroll));
   window.scrollTo({ top: targetY, behavior: 'instant' });
 
   if (clear) {
@@ -230,7 +237,7 @@ function setupRevealAnimations() {
     document.querySelector('.hero h1'),
     document.querySelector('.hero .hero-role'),
     document.querySelector('.hero .hero-copy'),
-    document.querySelector('.hero .actions')
+    document.querySelector('.hero .actions'),
   ].filter(Boolean);
 
   const heroPortrait = document.querySelector('.hero .portrait');
@@ -253,7 +260,7 @@ function setupRevealAnimations() {
     { elements: document.querySelectorAll('.tech-grid article'), stagger: 85 },
     { elements: document.querySelectorAll('.education > div'), stagger: 100 },
     { elements: document.querySelectorAll('.contact-panel'), stagger: 0 },
-    { elements: document.querySelectorAll('.site-footer'), stagger: 0 }
+    { elements: document.querySelectorAll('.site-footer'), stagger: 0 },
   ];
 
   const scrollTargets = [];
@@ -331,7 +338,11 @@ function bindGlobalListenersOnce() {
 
     if (narrowScreen.matches && state.menuButton && state.navigation) {
       const isOpen = state.menuButton.getAttribute('aria-expanded') === 'true';
-      if (isOpen && !state.navigation.contains(event.target) && !state.menuButton.contains(event.target)) {
+      if (
+        isOpen &&
+        !state.navigation.contains(event.target) &&
+        !state.menuButton.contains(event.target)
+      ) {
         setMenu(false);
       }
     }
@@ -344,7 +355,11 @@ function bindGlobalListenersOnce() {
     if (!target) return;
 
     event.preventDefault();
-    if (narrowScreen.matches && state.menuButton && state.menuButton.getAttribute('aria-expanded') === 'true') {
+    if (
+      narrowScreen.matches &&
+      state.menuButton &&
+      state.menuButton.getAttribute('aria-expanded') === 'true'
+    ) {
       setMenu(false);
     }
     smoothScrollTo(target, hash);
@@ -382,7 +397,9 @@ function initPage() {
   state.scrollProgress = document.querySelector('.scroll-progress');
   state.menuButton = document.querySelector('.menu-toggle');
   state.navigation = document.querySelector('#primary-nav');
-  state.navLinks = state.navigation ? Array.from(state.navigation.querySelectorAll('a[href^="#"]')) : [];
+  state.navLinks = state.navigation
+    ? Array.from(state.navigation.querySelectorAll('a[href^="#"]'))
+    : [];
   state.spySections = state.navLinks
     .map((link) => {
       const section = document.querySelector(link.getAttribute('href'));
@@ -391,7 +408,8 @@ function initPage() {
     .filter(Boolean);
 
   state.languageSwitch = document.querySelector('.language-switch');
-  const shouldPreserveHash = state.languageSwitch && state.languageSwitch.dataset.preserveHash === 'true';
+  const shouldPreserveHash =
+    state.languageSwitch && state.languageSwitch.dataset.preserveHash === 'true';
   state.alternatePage = shouldPreserveHash ? new URL(state.languageSwitch.href) : null;
   if (shouldPreserveHash) {
     updateLanguageLink();
@@ -456,13 +474,13 @@ function initPage() {
               {
                 clipPath: [
                   `circle(0px at ${x}px ${y}px)`,
-                  `circle(${endRadius}px at ${x}px ${y}px)`
-                ]
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
               },
               {
                 duration: 540,
                 easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-                pseudoElement: '::view-transition-new(root)'
+                pseudoElement: '::view-transition-new(root)',
               }
             );
           })
@@ -513,7 +531,12 @@ function initPage() {
 
       try {
         const client = await loadEmailClient();
-        await client.sendForm('service_hhxzn99', 'template_neujd7j', form, 'user_QuPTGsbBPFfe1R88S47jJ');
+        await client.sendForm(
+          'service_hhxzn99',
+          'template_neujd7j',
+          form,
+          'user_QuPTGsbBPFfe1R88S47jJ'
+        );
         form.reset();
         status.textContent = messages.sent;
       } catch {
