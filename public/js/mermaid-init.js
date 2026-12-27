@@ -141,7 +141,7 @@ function applyModalTransform() {
   if (modalState.media && modalState.baseWidth > 0) {
     modalState.media.style.width = `${Math.round(modalState.baseWidth * modalState.scale)}px`;
   }
-  modalState.canvas.style.transform = `translate(${modalState.panX}px, ${modalState.panY}px)`;
+  modalState.canvas.style.transform = `translate(calc(-50% + ${modalState.panX}px), calc(-50% + ${modalState.panY}px))`;
   modalState.zoomLabel.textContent = `${Math.round(modalState.scale * 100)}%`;
 }
 
@@ -156,6 +156,7 @@ function closeModal() {
   if (!modalState.el || !modalState.el.classList.contains('is-open')) return;
   modalState.el.classList.remove('is-open');
   modalState.el.setAttribute('aria-hidden', 'true');
+  document.documentElement.style.overflow = '';
   document.body.style.overflow = '';
   modalState.isDragging = false;
   modalState.pointers.clear();
@@ -332,16 +333,18 @@ function showInModal(mediaEl, aspectRatio, triggerEl) {
   modalState.canvas.appendChild(mediaEl);
   modalState.media = mediaEl;
   modalState.lastTrigger = triggerEl || null;
+  document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
 
   const vpRect = modalState.viewport.getBoundingClientRect();
-  const vpWidth = vpRect.width > 0 ? vpRect.width : window.innerWidth * 0.92;
-  const vpHeight = vpRect.height > 0 ? vpRect.height : window.innerHeight * 0.8;
-  const fitByWidth = vpWidth * 0.9;
-  const fitByHeight = vpHeight * 0.88 * aspectRatio;
-  modalState.baseWidth = Math.max(Math.min(fitByWidth, fitByHeight), Math.min(vpWidth * 0.88, 960));
+  const availW = Math.max(200, (vpRect.width || window.innerWidth * 0.9) - 24);
+  const availH = Math.max(180, (vpRect.height || window.innerHeight * 0.75) - 24);
+  const safeRatio = aspectRatio > 0 ? aspectRatio : 1.6;
+  const fitByWidth = availW;
+  const fitByHeight = availH * safeRatio;
+  modalState.baseWidth = Math.max(180, Math.floor(Math.min(fitByWidth, fitByHeight)));
 
   resetModalView();
   modal.querySelector('[data-mermaid-close]').focus({ preventScroll: true });

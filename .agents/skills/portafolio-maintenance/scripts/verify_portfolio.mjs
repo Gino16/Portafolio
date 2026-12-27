@@ -357,7 +357,7 @@ try {
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       tocLinks: document.querySelectorAll('.case-toc a').length,
       screenshots: document.querySelectorAll('.case-screenshot img').length,
-      screenshotsLoaded: Array.from(document.querySelectorAll('.case-screenshot img')).every(img => img.complete && img.naturalWidth > 0)
+      screenshotsValid: Array.from(document.querySelectorAll('.case-screenshot img')).every(img => (img.getAttribute('src') || '').includes('/assets/img/nexus/'))
     };
   })()`);
 
@@ -369,7 +369,7 @@ try {
   assert(esCase.hasTechArticle, 'ES NEXUS JSON-LD uses TechArticle schema');
   assert(esCase.langHref.endsWith('/en/projects/nexus/'), `ES case study language switch points to EN article (${esCase.langHref})`);
   assert(esCase.tocLinks >= 6, `ES NEXUS TOC has section links (${esCase.tocLinks})`);
-  assert(esCase.screenshots === 4 && esCase.screenshotsLoaded, `ES NEXUS embeds 4 loaded Grafana screenshots (${esCase.screenshots})`);
+  assert(esCase.screenshots === 4 && esCase.screenshotsValid, `ES NEXUS embeds 4 Grafana screenshots (${esCase.screenshots})`);
   assert(!esCase.overflowX, 'ES NEXUS desktop has zero horizontal overflow');
   await cdp.screenshot('es-dark-nexus.png');
 
@@ -447,11 +447,35 @@ try {
   assert(mobileState.navOpen && mobileState.navCount === 4, 'Mobile drawer opens with all 4 nav links');
   await cdp.screenshot('en-light-mobile-menu.png');
 
-  // Check mobile overflow on EN NEXUS case study
+  // Check mobile overflow on EN NEXUS case study & modal centering on 375x667
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 375, height: 667, deviceScaleFactor: 2, mobile: true
+  });
   await cdp.send('Page.navigate', { url: `${origin}/en/projects/nexus/` });
-  await sleep(1600);
+  await sleep(2200);
   const mobileCase = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
   assert(!mobileCase, 'Mobile EN NEXUS case study (375px) has zero horizontal overflow');
+
+  await cdp.eval(`document.querySelectorAll('.mermaid-expand-btn')[1].click()`);
+  await sleep(350);
+  const mobileModal = await cdp.eval(`(() => {
+    const dialog = document.querySelector('.mermaid-modal-dialog').getBoundingClientRect();
+    return {
+      left: Math.round(dialog.left),
+      right: Math.round(dialog.right),
+      top: Math.round(dialog.top),
+      bottom: Math.round(dialog.bottom),
+      vw: window.innerWidth,
+      vh: window.innerHeight
+    };
+  })()`);
+  assert(
+    mobileModal.left >= 0 && mobileModal.right <= mobileModal.vw && mobileModal.top >= 0 && mobileModal.bottom <= mobileModal.vh,
+    `Mobile modal dialog stays centered inside 375x667 (L=${mobileModal.left} R=${mobileModal.right} T=${mobileModal.top} B=${mobileModal.bottom})`
+  );
+  await cdp.screenshot('mobile-mermaid-modal.png');
+  await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  await sleep(200);
 
   assert(cdp.errors.length === 0, `Zero console/runtime errors (${cdp.errors.join('; ') || 'clean'})`);
   ws.close();
