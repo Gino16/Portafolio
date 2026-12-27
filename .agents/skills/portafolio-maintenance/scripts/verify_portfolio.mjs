@@ -390,6 +390,21 @@ try {
   assert(modalState.zoomText === '150%', `Mermaid lightbox zoom controls work (${modalState.zoomText})`);
   await cdp.screenshot('es-dark-mermaid-modal.png');
 
+  // Test multi-touch pinch-to-zoom (2 fingers moving from 100px apart to 200px apart)
+  const pinchZoom = await cdp.eval(`(() => {
+    const vp = document.querySelector('.mermaid-modal-viewport');
+    const resetBtn = document.querySelector('[data-mermaid-zoom="reset"]');
+    resetBtn.click();
+    vp.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 300, bubbles: true }));
+    vp.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 2, pointerType: 'touch', clientX: 300, clientY: 300, bubbles: true }));
+    vp.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'touch', clientX: 150, clientY: 300, bubbles: true }));
+    vp.dispatchEvent(new PointerEvent('pointermove', { pointerId: 2, pointerType: 'touch', clientX: 350, clientY: 300, bubbles: true }));
+    vp.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'touch', clientX: 150, clientY: 300, bubbles: true }));
+    vp.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2, pointerType: 'touch', clientX: 350, clientY: 300, bubbles: true }));
+    return resetBtn.textContent.trim();
+  })()`);
+  assert(pinchZoom === '200%', `Mermaid lightbox supports multi-touch pinch-to-zoom (${pinchZoom})`);
+
   await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
   await sleep(250);
   const modalClosed = await cdp.eval(`!document.querySelector('.mermaid-modal')?.classList.contains('is-open')`);

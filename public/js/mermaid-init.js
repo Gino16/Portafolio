@@ -18,6 +18,11 @@ const modalState = {
   panX: 0,
   panY: 0,
   isDragging: false,
+  pointers: new Map(),
+  pinchStartDist: 0,
+  pinchStartScale: 1,
+  pinchStartMidX: 0,
+  pinchStartMidY: 0,
   dragStartX: 0,
   dragStartY: 0,
   panStartX: 0,
@@ -153,6 +158,8 @@ function closeModal() {
   modalState.el.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   modalState.isDragging = false;
+  modalState.pointers.clear();
+  modalState.pinchStartDist = 0;
   modalState.viewport?.classList.remove('is-dragging');
   if (modalState.lastTrigger && typeof modalState.lastTrigger.focus === 'function') {
     modalState.lastTrigger.focus({ preventScroll: true });
@@ -232,30 +239,80 @@ function ensureModal() {
     { passive: false }
   );
 
+  const capturePointer = (id) => {
+    try {
+      viewport.setPointerCapture(id);
+    } catch {
+      // Ignore synthetic or non-capturable pointers.
+    }
+  };
+
   viewport.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
-    modalState.isDragging = true;
-    modalState.dragStartX = event.clientX;
-    modalState.dragStartY = event.clientY;
-    modalState.panStartX = modalState.panX;
-    modalState.panStartY = modalState.panY;
-    viewport.classList.add('is-dragging');
-    viewport.setPointerCapture(event.pointerId);
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+    modalState.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    capturePointer(event.pointerId);
+
+    if (modalState.pointers.size === 1) {
+      modalState.isDragging = true;
+      modalState.pinchStartDist = 0;
+      modalState.dragStartX = event.clientX;
+      modalState.dragStartY = event.clientY;
+      modalState.panStartX = modalState.panX;
+      modalState.panStartY = modalState.panY;
+      viewport.classList.add('is-dragging');
+    } else if (modalState.pointers.size === 2) {
+      const [p1, p2] = Array.from(modalState.pointers.values());
+      modalState.pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      modalState.pinchStartScale = modalState.scale;
+      modalState.pinchStartMidX = (p1.x + p2.x) / 2;
+      modalState.pinchStartMidY = (p1.y + p2.y) / 2;
+      modalState.panStartX = modalState.panX;
+      modalState.panStartY = modalState.panY;
+    }
   });
 
   viewport.addEventListener('pointermove', (event) => {
-    if (!modalState.isDragging) return;
-    modalState.panX = modalState.panStartX + (event.clientX - modalState.dragStartX);
-    modalState.panY = modalState.panStartY + (event.clientY - modalState.dragStartY);
-    applyModalTransform();
+    if (!modalState.pointers.has(event.pointerId)) return;
+    modalState.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (modalState.pointers.size === 2 && modalState.pinchStartDist > 0) {
+      const [p1, p2] = Array.from(modalState.pointers.values());
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2;
+      modalState.scale = clampScale(
+        modalState.pinchStartScale * (dist / modalState.pinchStartDist)
+      );
+      modalState.panX = modalState.panStartX + (midX - modalState.pinchStartMidX);
+      modalState.panY = modalState.panStartY + (midY - modalState.pinchStartMidY);
+      applyModalTransform();
+    } else if (modalState.pointers.size === 1 && modalState.isDragging) {
+      modalState.panX = modalState.panStartX + (event.clientX - modalState.dragStartX);
+      modalState.panY = modalState.panStartY + (event.clientY - modalState.dragStartY);
+      applyModalTransform();
+    }
   });
 
   const stopDrag = (event) => {
-    if (!modalState.isDragging) return;
-    modalState.isDragging = false;
-    viewport.classList.remove('is-dragging');
+    if (!modalState.pointers.has(event.pointerId)) return;
+    modalState.pointers.delete(event.pointerId);
     if (event.pointerId !== undefined && viewport.hasPointerCapture?.(event.pointerId)) {
       viewport.releasePointerCapture(event.pointerId);
+    }
+
+    if (modalState.pointers.size === 1) {
+      const [remaining] = Array.from(modalState.pointers.values());
+      modalState.pinchStartDist = 0;
+      modalState.isDragging = true;
+      modalState.dragStartX = remaining.x;
+      modalState.dragStartY = remaining.y;
+      modalState.panStartX = modalState.panX;
+      modalState.panStartY = modalState.panY;
+    } else if (modalState.pointers.size === 0) {
+      modalState.isDragging = false;
+      modalState.pinchStartDist = 0;
+      viewport.classList.remove('is-dragging');
     }
   };
   viewport.addEventListener('pointerup', stopDrag);
